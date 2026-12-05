@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WelcomePass — School pickup passes</title>
+
+  <!-- Google Fonts: Fraunces (Editorial Serif) & Plus Jakarta Sans (Clean UI Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF8F5',
+            stonewarm: '#E7E2D8',
+            ink: '#1C2421',
+            forest: '#1F4E3D',
+            'forest-dark': '#163A2D',
+            terracotta: '#C86D51',
+            amberwarm: '#E9B949',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --paper: #FAF8F5;
+      --surface: #FFFFFF;
+      --border: #E7E2D8;
+      --ink: #1C2421;
+      --accent: #1F4E3D;
+      --accent-soft: #EAF2EE;
+      --accent-text: #163A2D;
+    }
+
+    /* Dynamic Theme Swatches for Pass Cards */
+    [data-pass-theme="forest"] {
+      --accent: #1F4E3D;
+      --accent-soft: #EAF2EE;
+      --accent-text: #163A2D;
+    }
+    [data-pass-theme="terracotta"] {
+      --accent: #B85A3F;
+      --accent-soft: #F9EDE9;
+      --accent-text: #8A3F29;
+    }
+    [data-pass-theme="navy"] {
+      --accent: #243B53;
+      --accent-soft: #EBF0F5;
+      --accent-text: #18293A;
+    }
+    [data-pass-theme="plum"] {
+      --accent: #5B3256;
+      --accent-soft: #F4EDF3;
+      --accent-text: #42223E;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-editorial {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    /* Pass Card Styling using CSS variables for live theme switching */
+    .pass-card {
+      background: #FFFFFF;
+      border: 1px solid #E7E2D8;
+      border-radius: 1.125rem;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pass-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(28, 36, 33, 0.08), 0 4px 8px -4px rgba(28, 36, 33, 0.04);
+    }
+
+    .pass-header {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .pass-avatar-fallback {
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid rgba(28, 36, 33, 0.06);
+    }
+
+    .pass-pickup-box {
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(28, 36, 33, 0.06);
+    }
+
+    .pass-pickup-label {
+      color: var(--accent-text);
+    }
+
+    /* Subtle dropzone active state */
+    .dropzone-active {
+      border-color: #1F4E3D !important;
+      background-color: #EFF5F2 !important;
+    }
+
+    /* Toast animation */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.25s ease forwards;
+    }
+
+    /* Print Styles */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #print-area {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #passes-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 14px !important;
+        padding: 6px !important;
+      }
+
+      .pass-cut-wrapper {
+        border: 1.25px dashed #C7C0B3 !important;
+        padding: 8px !important;
+        border-radius: 0.75rem !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      .pass-card {
+        box-shadow: none !important;
+        transform: none !important;
+        border: 1px solid #D8D2C5 !important;
+      }
+
+      .pass-delete-btn {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-forest/15 selection:text-forest" data-pass-theme="forest">
+
+  <!-- Top Navigation Bar -->
+  <header class="no-print sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-stonewarm/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Wordmark -->
+      <a href="#" class="flex items-center gap-2.5 group focus:outline-none">
+        <span class="w-8 h-8 rounded-xl bg-forest text-white font-editorial font-bold text-lg flex items-center justify-center shadow-sm group-hover:bg-forest-dark transition-colors">
+          W
+        </span>
+        <span class="font-editorial font-semibold text-xl tracking-tight text-ink">
+          welcomepass<span class="text-terracotta">.</span>
+        </span>
+      </a>
+
+      <!-- Privacy Pill Badge -->
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/[0.06] border border-emerald-900/15 text-forest text-xs sm:text-sm font-medium">
+        <span aria-hidden="true">🔒</span>
+        <span>Your information stays on this device</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="no-print max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-8 pb-6 sm:pt-12 sm:pb-8">
+    <div class="max-w-2xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amberwarm/20 text-amber-950 text-xs font-semibold tracking-wide uppercase mb-3">
+        <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+        A warmer school-day handoff
+      </div>
+      <h1 class="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-ink leading-[1.12] tracking-tight">
+        Every pickup, a little more special.
+      </h1>
+      <p class="mt-3 text-base sm:text-lg text-ink/70 leading-relaxed">
+        Create one quick pickup pass or turn a whole class list into beautiful, easy-to-read cards.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Workspace (2-Column Desktop, Stacked Mobile) -->
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- SECTION 01: Add a Student & Batch Import -->
+      <section class="no-print lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-3xl border border-stonewarm shadow-sm p-5 sm:p-6">
+          <!-- Section Header -->
+          <div class="flex items-start gap-3.5 mb-6">
+            <span class="shrink-0 w-9 h-9 rounded-xl bg-forest text-white font-editorial font-semibold text-sm flex items-center justify-center">
+              01
+            </span>
+            <div>
+              <h2 class="font-editorial text-xl font-semibold text-ink leading-tight">Add a student</h2>
+              <p class="text-sm text-ink/60 mt-0.5">Fill in a quick pass or import a CSV.</p>
+            </div>
+          </div>
+
+          <!-- School Setup Group (Global) -->
+          <div class="bg-paper/80 rounded-2xl border border-stonewarm/90 p-4 mb-6">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-ink/55">School Setup (applies to all passes)</span>
+            </div>
+
+            <div class="space-y-3.5">
+              <div>
+                <label for="school-name" class="block text-xs font-semibold text-ink/80 mb-1.5">
+                  School or event name <span class="font-normal text-ink/45">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  id="school-name"
+                  placeholder="e.g. Oakridge Elementary"
+                  class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-ink/80 mb-1.5">
+                  School logo <span class="font-normal text-ink/45">(Optional)</span>
+                </label>
+                <div class="flex items-center gap-3">
+                  <div id="school-logo-preview-wrap" class="w-11 h-11 rounded-xl border border-stonewarm bg-white flex items-center justify-center overflow-hidden shrink-0">
+                    <img id="school-logo-preview" src="" alt="School logo" class="hidden w-full h-full object-contain p-1" />
+                    <svg id="school-logo-placeholder" class="w-5 h-5 text-ink/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
+                    </svg>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label for="school-logo-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stonewarm bg-white hover:bg-paper text-xs font-semibold text-ink transition">
+                      Upload logo
+                    </label>
+                    <input type="file" id="school-logo-input" accept="image/*" class="hidden" />
+                    <button type="button" id="remove-school-logo" class="hidden px-2.5 py-2 rounded-xl text-xs font-medium text-terracotta hover:bg-terracotta/10 transition">
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Single Student Form -->
+          <form id="student-form" class="space-y-4" novalidate>
+            <div>
+              <label for="student-name" class="block text-xs font-semibold text-ink/80 mb-1.5">
+                Student name <span class="text-terracotta">*</span>
+              </label>
+              <input
+                type="text"
+                id="student-name"
+                required
+                placeholder="e.g. Maya Lin"
+                class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="student-grade" class="block text-xs font-semibold text-ink/80 mb-1.5">
+                  Year / grade
+                </label>
+                <input
+                  type="text"
+                  id="student-grade"
+                  placeholder="e.g. Grade 2 — Room B"
+                  class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition"
+                />
+              </div>
+              <div>
+                <label for="student-id" class="block text-xs font-semibold text-ink/80 mb-1.5">
+                  Student ID
+                </label>
+                <input
+                  type="text"
+                  id="student-id"
+                  placeholder="e.g. OAK-204"
+                  class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="parent-name" class="block text-xs font-semibold text-ink/80 mb-1.5">
+                Parent / guardian name
+              </label>
+              <input
+                type="text"
+                id="parent-name"
+                placeholder="e.g. Daniel Lin"
+                class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="pickup-person" class="block text-xs font-semibold text-ink/80 mb-1.5">
+                  Pickup person
+                </label>
+                <input
+                  type="text"
+                  id="pickup-person"
+                  placeholder="e.g. Mei-Ling Lin"
+                  class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition"
+                />
+              </div>
+              <div>
+                <label for="pickup-relationship" class="block text-xs font-semibold text-ink/80 mb-1.5">
+                  Relationship
+                </label>
+                <input
+                  type="text"
+                  id="pickup-relationship"
+                  placeholder="e.g. Grandmother"
+                  class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition"
+                />
+              </div>
+            </div>
+
+            <!-- Student Photo Upload -->
+            <div>
+              <label class="block text-xs font-semibold text-ink/80 mb-1.5">
+                Student photo <span class="font-normal text-ink/45">(Optional)</span>
+              </label>
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full border border-stonewarm bg-paper flex items-center justify-center overflow-hidden shrink-0">
+                  <img id="student-photo-preview" src="" alt="Student preview" class="hidden w-full h-full object-cover" />
+                  <svg id="student-photo-placeholder" class="w-5 h-5 text-ink/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                  </svg>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label for="student-photo-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stonewarm bg-white hover:bg-paper text-xs font-semibold text-ink transition">
+                    Choose photo
+                  </label>
+                  <input type="file" id="student-photo-input" accept="image/*" class="hidden" />
+                  <button type="button" id="remove-student-photo" class="hidden px-2.5 py-2 rounded-xl text-xs font-medium text-terracotta hover:bg-terracotta/10 transition">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="pt-2 flex flex-wrap items-center gap-2.5">
+              <button
+                type="submit"
+                class="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-forest hover:bg-forest-dark text-white text-sm font-semibold shadow-sm transition active:scale-[0.99]"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Add pickup pass
+              </button>
+              <button
+                type="button"
+                id="clear-fields-btn"
+                class="px-4 py-3 rounded-xl border border-stonewarm bg-white hover:bg-paper text-ink/80 text-sm font-semibold transition"
+              >
+                Clear fields
+              </button>
+            </div>
+
+            <div class="flex justify-center pt-1">
+              <button
+                type="button"
+                id="try-sample-btn"
+                class="text-xs font-medium text-forest hover:text-forest-dark underline underline-offset-4 decoration-forest/30 hover:decoration-forest transition"
+              >
+                Try a sample pass
+              </button>
+            </div>
+          </form>
+
+          <!-- Divider -->
+          <div class="relative my-7">
+            <div class="absolute inset-0 flex items-center" aria-hidden="true">
+              <div class="w-full border-t border-stonewarm"></div>
+            </div>
+            <div class="relative flex justify-center">
+              <span class="bg-white px-3 text-xs font-semibold uppercase tracking-wider text-ink/45">
+                or import a class list
+              </span>
+            </div>
+          </div>
+
+          <!-- Batch Class Import -->
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs text-ink/65">Upload a CSV to generate passes for an entire class at once.</p>
+              <button
+                type="button"
+                id="download-csv-btn"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-paper hover:bg-stonewarm/40 border border-stonewarm text-xs font-semibold text-ink transition"
+              >
+                <svg class="w-3.5 h-3.5 text-forest" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                Download CSV template
+              </button>
+            </div>
+
+            <!-- CSV Dropzone -->
+            <div
+              id="csv-dropzone"
+              class="rounded-2xl border-2 border-dashed border-stonewarm bg-paper/60 hover:bg-paper hover:border-forest/40 p-5 text-center cursor-pointer transition"
+              role="button"
+              tabindex="0"
+              aria-label="Upload CSV file"
+            >
+              <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" />
+              <div class="w-10 h-10 rounded-xl bg-white border border-stonewarm mx-auto flex items-center justify-center mb-2.5 shadow-xs">
+                <svg class="w-5 h-5 text-forest" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12l-3-3m0 0l-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                </svg>
+              </div>
+              <p class="text-sm font-semibold text-ink">Drop your CSV file here, or <span class="text-forest underline underline-offset-2">browse</span></p>
+              <p class="text-xs text-ink/50 mt-1">Columns: Student Name, Year / Grade, Student ID, Parent / Guardian, Pickup Person, Relationship</p>
+              <p id="csv-status" class="hidden mt-2.5 text-xs font-semibold text-forest bg-emerald-950/[0.06] inline-block px-3 py-1 rounded-full"></p>
+            </div>
+
+            <!-- Bulk Student Photos -->
+            <div class="rounded-2xl border border-stonewarm bg-paper/50 p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-semibold text-ink">Attach student photos in bulk <span class="font-normal text-ink/45">(Optional)</span></p>
+                <p class="text-[11px] text-ink/55 mt-0.5">Name files by Student ID or Student Name (e.g. <code class="bg-white px-1 py-0.5 rounded border border-stonewarm/70">OAK-204.jpg</code>)</p>
+              </div>
+              <label for="bulk-photos-input" class="cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stonewarm bg-white hover:bg-paper text-xs font-semibold text-ink transition">
+                <svg class="w-3.5 h-3.5 text-forest" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                </svg>
+                Student photos
+              </label>
+              <input type="file" id="bulk-photos-input" accept="image/*" multiple class="hidden" />
+            </div>
+
+            <!-- Clear All Passes -->
+            <div class="pt-1 flex justify-end">
+              <button
+                type="button"
+                id="clear-all-btn"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-terracotta hover:bg-terracotta/10 transition disabled:opacity-40 disabled:pointer-events-none"
+                disabled
+              >
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                </svg>
+                Clear all passes
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 02: Your Pickup Passes -->
+      <section id="print-area" class="lg:col-span-7 space-y-5">
+        <!-- Header & Count -->
+        <div class="no-print flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <span class="shrink-0 w-9 h-9 rounded-xl bg-forest text-white font-editorial font-semibold text-sm flex items-center justify-center">
+              02
+            </span>
+            <div class="flex items-center gap-2.5">
+              <h2 class="font-editorial text-xl sm:text-2xl font-semibold text-ink">Your pickup passes</h2>
+              <span id="pass-count-badge" class="px-2.5 py-0.5 rounded-full bg-stonewarm/70 text-ink text-xs font-bold">
+                0
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="print-passes-btn"
+            disabled
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink hover:bg-ink/90 text-white text-sm font-semibold shadow-sm transition active:scale-[0.99] disabled:opacity-40 disabled:pointer-events-none"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+            </svg>
+            Print passes
+          </button>
+        </div>
+
+        <!-- Toolbar: Search & Accent Color Swatches -->
+        <div class="no-print bg-white rounded-2xl border border-stonewarm p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shadow-xs">
+          <!-- Search -->
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-ink/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input
+              type="search"
+              id="search-passes-input"
+              placeholder="Search student, ID, or pickup person..."
+              class="w-full rounded-xl bg-paper/70 border border-transparent focus:border-forest/40 focus:bg-white pl-10 pr-3.5 py-2 text-sm text-ink placeholder:text-ink/40 focus:outline-none transition"
+            />
+          </div>
+
+          <!-- Theme Swatches -->
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 pl-1">
+            <span class="text-xs font-semibold text-ink/55">Card color</span>
+            <div class="flex items-center gap-2" role="radiogroup" aria-label="Card accent color">
+              <button type="button" data-theme-swatch="forest" title="Forest Green" aria-label="Forest Green" class="w-6 h-6 rounded-full bg-[#1F4E3D] ring-2 ring-offset-2 ring-[#1F4E3D] transition-transform hover:scale-110"></button>
+              <button type="button" data-theme-swatch="terracotta" title="Terracotta" aria-label="Terracotta" class="w-6 h-6 rounded-full bg-[#B85A3F] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
+              <button type="button" data-theme-swatch="navy" title="Navy Slate" aria-label="Navy Slate" class="w-6 h-6 rounded-full bg-[#243B53] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
+              <button type="button" data-theme-swatch="plum" title="Warm Plum" aria-label="Warm Plum" class="w-6 h-6 rounded-full bg-[#5B3256] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="no-print bg-white/70 rounded-3xl border-2 border-dashed border-stonewarm p-10 sm:p-14 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-paper border border-stonewarm mx-auto flex items-center justify-center mb-4">
+            <svg class="w-8 h-8 text-forest/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
+            </svg>
+          </div>
+          <h3 class="font-editorial text-lg font-semibold text-ink">Your first pass is ready to be made.</h3>
+          <p class="text-sm text-ink/60 mt-1.5 max-w-sm mx-auto">
+            Enter a student or import a class list to begin.
+          </p>
+          <button
+            type="button"
+            id="load-samples-btn"
+            class="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-paper border border-stonewarm text-forest text-sm font-semibold shadow-xs transition"
+          >
+            Load 2 sample passes
+          </button>
+        </div>
+
+        <!-- No Search Results State -->
+        <div id="no-results-state" class="hidden no-print bg-white/70 rounded-3xl border border-stonewarm p-10 text-center">
+          <p class="font-editorial text-base font-semibold text-ink">No matching passes found</p>
+          <p class="text-sm text-ink/55 mt-1">Try a different student name, ID, or pickup person.</p>
+        </div>
+
+        <!-- Passes Grid -->
+        <div id="passes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="no-print border-t border-stonewarm/80 bg-white/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center">
+      <p class="text-xs sm:text-sm text-ink/55">
+        Made for smoother, kinder school pickups. Print, cut, and share securely.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Custom Confirmation Modal (Replaces native confirm()) -->
+  <div id="confirm-modal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl border border-stonewarm shadow-xl max-w-sm w-full p-6">
+      <h3 class="font-editorial text-lg font-semibold text-ink">Clear all pickup passes?</h3>
+      <p class="text-sm text-ink/65 mt-2 leading-relaxed">
+        This will remove all generated passes from this device. Your school name and logo will stay saved.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button type="button" id="cancel-clear-btn" class="px-4 py-2.5 rounded-xl border border-stonewarm bg-white hover:bg-paper text-sm font-semibold text-ink transition">
+          Cancel
+        </button>
+        <button type="button" id="confirm-clear-btn" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-[#b25c42] text-white text-sm font-semibold transition">
+          Clear all
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Application Logic -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'welcomepass_state_v1';
+
+      // Application State
+      let state = {
+        schoolName: '',
+        schoolLogo: '',
+        theme: 'forest',
+        passes: []
+      };
+
+      let pendingStudentPhoto = '';
+
+      // DOM References
+      const schoolNameInput = document.getElementById('school-name');
+      const schoolLogoInput = document.getElementById('school-logo-input');
+      const schoolLogoPreview = document.getElementById('school-logo-preview');
+      const schoolLogoPlaceholder = document.getElementById('school-logo-placeholder');
+      const removeSchoolLogoBtn = document.getElementById('remove-school-logo');
+
+      const studentForm = document.getElementById('student-form');
+      const studentNameInput = document.getElementById('student-name');
+      const studentGradeInput = document.getElementById('student-grade');
+      const studentIdInput = document.getElementById('student-id');
+      const parentNameInput = document.getElementById('parent-name');
+      const pickupPersonInput = document.getElementById('pickup-person');
+      const pickupRelInput = document.getElementById('pickup-relationship');
+
+      const studentPhotoInput = document.getElementById('student-photo-input');
+      const studentPhotoPreview = document.getElementById('student-photo-preview');
+      const studentPhotoPlaceholder = document.getElementById('student-photo-placeholder');
+      const removeStudentPhotoBtn = document.getElementById('remove-student-photo');
+
+      const clearFieldsBtn = document.getElementById('clear-fields-btn');
+      const trySampleBtn = document.getElementById('try-sample-btn');
+      const loadSamplesBtn = document.getElementById('load-samples-btn');
+
+      const downloadCsvBtn = document.getElementById('download-csv-btn');
+      const csvDropzone = document.getElementById('csv-dropzone');
+      const csvFileInput = document.getElementById('csv-file-input');
+      const csvStatus = document.getElementById('csv-status');
+      const bulkPhotosInput = document.getElementById('bulk-photos-input');
+
+      const clearAllBtn = document.getElementById('clear-all-btn');
+      const confirmModal = document.getElementById('confirm-modal');
+      const cancelClearBtn = document.getElementById('cancel-clear-btn');
+      const confirmClearBtn = document.getElementById('confirm-clear-btn');
+
+      const searchInput = document.getElementById('search-passes-input');
+      const printBtn = document.getElementById('print-passes-btn');
+      const passCountBadge = document.getElementById('pass-count-badge');
+      const emptyState = document.getElementById('empty-state');
+      const noResultsState = document.getElementById('no-results-state');
+      const passesGrid = document.getElementById('passes-grid');
+      const themeSwatches = document.querySelectorAll('[data-theme-swatch]');
+      const toastContainer = document.getElementById('toast-container');
+
+      // Utility: Safe HTML escaping
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Utility: Generate initials for monogram fallback
+      function getInitials(name) {
+        const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return '?';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      // Utility: Toast Notification
+      function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        const bgClass = type === 'error' ? 'bg-terracotta text-white' : 'bg-ink text-white';
+        toast.className = `toast-enter pointer-events-auto rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2.5 ${bgClass}`;
+        toast.innerHTML = `
+          <span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-white' : 'bg-amberwarm'} shrink-0"></span>
+          <span>${escapeHtml(message)}</span>
+        `;
+        toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3000);
+      }
+
+      // Utility: Read image file as resized Data URL (keeps localStorage & print snappy)
+      function readImageFile(file, maxDimension = 420) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Could not read file'));
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => resolve(e.target.result);
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              let { width, height } = img;
+              if (width > maxDimension || height > maxDimension) {
+                if (width > height) {
+                  height = Math.round((height * maxDimension) / width);
+                  width = maxDimension;
+                } else {
+                  width = Math.round((width * maxDimension) / height);
+                  height = maxDimension;
+                }
+              }
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/png', 0.9));
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Persistence (safe localStorage)
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore quota errors silently so in-memory state keeps working
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.schoolName = parsed.schoolName || '';
+            state.schoolLogo = parsed.schoolLogo || '';
+            state.theme = parsed.theme || 'forest';
+            state.passes = Array.isArray(parsed.passes) ? parsed.passes : [];
+          }
+        } catch (err) {
+          // Fallback to default state
+        }
+      }
+
+      // Theme Handling
+      function applyTheme(themeName) {
+        state.theme = themeName;
+        document.body.setAttribute('data-pass-theme', themeName);
+        themeSwatches.forEach((btn) => {
+          const isSelected = btn.getAttribute('data-theme-swatch') === themeName;
+          const colorMap = {
+            forest: 'ring-[#1F4E3D]',
+            terracotta: 'ring-[#B85A3F]',
+            navy: 'ring-[#243B53]',
+            plum: 'ring-[#5B3256]'
+          };
+          btn.classList.remove('ring-[#1F4E3D]', 'ring-[#B85A3F]', 'ring-[#243B53]', 'ring-[#5B3256]', 'ring-transparent');
+          btn.classList.add(isSelected ? colorMap[themeName] : 'ring-transparent');
+        });
+        saveState();
+      }
+
+      // Update School Logo UI
+      function updateSchoolLogoUI() {
+        if (state.schoolLogo) {
+          schoolLogoPreview.src = state.schoolLogo;
+          schoolLogoPreview.classList.remove('hidden');
+          schoolLogoPlaceholder.classList.add('hidden');
+          removeSchoolLogoBtn.classList.remove('hidden');
+        } else {
+          schoolLogoPreview.src = '';
+          schoolLogoPreview.classList.add('hidden');
+          schoolLogoPlaceholder.classList.remove('hidden');
+          removeSchoolLogoBtn.classList.add('hidden');
+        }
+      }
+
+      // Update Student Photo Preview UI
+      function updateStudentPhotoUI() {
+        if (pendingStudentPhoto) {
+          studentPhotoPreview.src = pendingStudentPhoto;
+          studentPhotoPreview.classList.remove('hidden');
+          studentPhotoPlaceholder.classList.add('hidden');
+          removeStudentPhotoBtn.classList.remove('hidden');
+        } else {
+          studentPhotoPreview.src = '';
+          studentPhotoPreview.classList.add('hidden');
+          studentPhotoPlaceholder.classList.remove('hidden');
+          removeStudentPhotoBtn.classList.add('hidden');
+        }
+      }
+
+      // Render Pass Cards
+      function renderPasses() {
+        const query = searchInput.value.trim().toLowerCase();
+        const total = state.passes.length;
+
+        passCountBadge.textContent = String(total);
+        printBtn.disabled = total === 0;
+        clearAllBtn.disabled = total === 0;
+
+        if (total === 0) {
+          emptyState.classList.remove('hidden');
+          noResultsState.classList.add('hidden');
+          passesGrid.innerHTML = '';
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        const filtered = state.passes.filter((p) => {
+          if (!query) return true;
+          return (
+            (p.studentName || '').toLowerCase().includes(query) ||
+            (p.studentId || '').toLowerCase().includes(query) ||
+            (p.pickupPerson || '').toLowerCase().includes(query) ||
+            (p.grade || '').toLowerCase().includes(query)
+          );
+        });
+
+        if (filtered.length === 0) {
+          noResultsState.classList.remove('hidden');
+          passesGrid.innerHTML = '';
+          return;
+        }
+
+        noResultsState.classList.add('hidden');
+
+        const schoolDisplay = state.schoolName.trim() || 'School Pickup Pass';
+        const logoHtml = state.schoolLogo
+          ? `<img src="${state.schoolLogo}" alt="School logo" class="w-8 h-8 rounded-lg bg-white object-contain p-0.5 shrink-0" />`
+          : `<div class="w-8 h-8 rounded-lg bg-white/15 text-white font-editorial font-bold text-sm flex items-center justify-center shrink-0">W</div>`;
+
+        passesGrid.innerHTML = filtered
+          .map((pass) => {
+            const photoHtml = pass.photo
+              ? `<img src="${pass.photo}" alt="${escapeHtml(pass.studentName)}" class="w-16 h-16 rounded-2xl object-cover border border-stonewarm shrink-0" />`
+              : `<div class="pass-avatar-fallback w-16 h-16 rounded-2xl font-editorial font-semibold text-xl flex items-center justify-center shrink-0">${escapeHtml(getInitials(pass.studentName))}</div>`;
+
+            const gradePill = pass.grade
+              ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-paper border border-stonewarm text-[11px] font-semibold text-ink/80">${escapeHtml(pass.grade)}</span>`
+              : '';
+
+            const idPill = pass.studentId
+              ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-paper border border-stonewarm text-[11px] font-semibold text-ink/70">ID: ${escapeHtml(pass.studentId)}</span>`
+              : '';
+
+            return `
+              <div class="pass-cut-wrapper">
+                <article class="pass-card flex flex-col h-full">
+                  <!-- Card Header Band -->
+                  <div class="pass-header px-4 py-3 flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      ${logoHtml}
+                      <div class="min-w-0">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-white/75 leading-none">Pickup Pass</p>
+                        <p class="font-editorial font-semibold text-sm text-white truncate mt-0.5">${escapeHtml(schoolDisplay)}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Card Body -->
+                  <div class="p-4 flex-1 flex flex-col gap-4">
+                    <!-- Student Identity -->
+                    <div class="flex items-center gap-3.5">
+                      ${photoHtml}
+                      <div class="min-w-0 flex-1">
+                        <h3 class="font-editorial text-lg font-semibold text-ink leading-snug break-words">
+                          ${escapeHtml(pass.studentName)}
+                        </h3>
+                        <div class="flex flex-wrap gap-1.5 mt-1.5">
+                          ${gradePill}
+                          ${idPill}
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Authorized Pickup Details Panel -->
+                    <div class="pass-pickup-box rounded-2xl p-3.5 space-y-2.5">
+                      <div>
+                        <p class="pass-pickup-label text-[10px] font-bold uppercase tracking-wider">Authorized Pickup</p>
+                        <p class="text-base font-bold text-ink leading-tight mt-0.5">
+                          ${escapeHtml(pass.pickupPerson || '—')}
+                        </p>
+                      </div>
+                      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-ink/10 text-xs">
+                        <div class="min-w-0">
+                          <p class="text-[10px] font-semibold uppercase tracking-wide text-ink/50">Relationship</p>
+                          <p class="font-semibold text-ink/85 truncate mt-0.5">${escapeHtml(pass.relationship || '—')}</p>
+                        </div>
+                        <div class="min-w-0">
+                          <p class="text-[10px] font-semibold uppercase tracking-wide text-ink/50">Parent / Guardian</p>
+                          <p class="font-semibold text-ink/85 truncate mt-0.5">${escapeHtml(pass.parentName || '—')}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Card Footer -->
+                  <div class="px-4 py-2.5 bg-paper/70 border-t border-stonewarm/70 flex items-center justify-between">
+                    <span class="text-[11px] font-medium text-ink/50">Authorized School Handoff</span>
+                    <button
+                      type="button"
+                      data-delete-id="${escapeHtml(pass.id)}"
+                      aria-label="Delete pass for ${escapeHtml(pass.studentName)}"
+                      class="pass-delete-btn w-6 h-6 rounded-lg text-ink/40 hover:text-terracotta hover:bg-terracotta/10 flex items-center justify-center transition"
+                      title="Remove pass"
+                    >
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                </article>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // Robust CSV Parser (handles quoted fields, escaped quotes, CRLF/LF)
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const next = text[i + 1];
+
+          if (inQuotes) {
+            if (char === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (char === '"') {
+              inQuotes = false;
+            } else {
+              field += char;
+            }
+          } else {
+            if (char === '"') {
+              inQuotes = true;
+            } else if (char === ',') {
+              row.push(field.trim());
+              field = '';
+            } else if (char === '\r' && next === '\n') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (char === '\n' || char === '\r') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += char;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          rows.push(row);
+        }
+        return rows.filter((r) => r.some((cell) => cell !== ''));
+      }
+
+      // Handle CSV File Import
+      function handleCSVFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const rows = parseCSV(e.target.result || '');
+          if (rows.length === 0) {
+            showToast('The CSV file appears to be empty.', 'error');
+            return;
+          }
+
+          // Detect header row
+          const firstRowLower = rows[0].map((c) => c.toLowerCase());
+          const hasHeader = firstRowLower.some((c) => c.includes('student') || c.includes('pickup') || c.includes('name'));
+          const dataRows = hasHeader ? rows.slice(1) : rows;
+
+          let addedCount = 0;
+          dataRows.forEach((cols) => {
+            const studentName = (cols[0] || '').trim();
+            if (!studentName) return;
+            state.passes.push({
+              id: 'pass_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              studentName,
+              grade: (cols[1] || '').trim(),
+              studentId: (cols[2] || '').trim(),
+              parentName: (cols[3] || '').trim(),
+              pickupPerson: (cols[4] || '').trim(),
+              relationship: (cols[5] || '').trim(),
+              photo: ''
+            });
+            addedCount++;
+          });
+
+          if (addedCount > 0) {
+            saveState();
+            renderPasses();
+            csvStatus.textContent = `Imported ${addedCount} pass${addedCount === 1 ? '' : 'es'} from ${file.name}`;
+            csvStatus.classList.remove('hidden');
+            showToast(`Imported ${addedCount} pickup pass${addedCount === 1 ? '' : 'es'}`);
+          } else {
+            showToast('No valid student rows found in CSV.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // Sample Passes
+      const samplePasses = [
+        {
+          studentName: 'Maya Lin',
+          grade: 'Grade 2 — Room B',
+          studentId: 'OAK-204',
+          parentName: 'Daniel Lin',
+          pickupPerson: 'Mei-Ling Lin',
+          relationship: 'Grandmother'
+        },
+        {
+          studentName: 'Leo Alvarez',
+          grade: 'Grade 1 — Room A',
+          studentId: 'OAK-118',
+          parentName: 'Sofia Alvarez',
+          pickupPerson: 'Carlos Alvarez',
+          relationship: 'Uncle'
+        }
+      ];
+
+      function addSamplePasses(count = 1) {
+        if (!state.schoolName.trim()) {
+          state.schoolName = 'Oakridge Elementary';
+          schoolNameInput.value = state.schoolName;
+        }
+        const toAdd = samplePasses.slice(0, count);
+        toAdd.forEach((s) => {
+          state.passes.unshift({
+            id: 'pass_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            ...s,
+            photo: ''
+          });
+        });
+        saveState();
+        renderPasses();
+        showToast(count === 1 ? 'Added a sample pass' : 'Loaded 2 sample passes');
+      }
+
+      // Event Listeners: School Setup
+      schoolNameInput.addEventListener('input', (e) => {
+        state.schoolName = e.target.value;
+        saveState();
+        renderPasses();
+      });
+
+      schoolLogoInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          state.schoolLogo = await readImageFile(file, 200);
+          updateSchoolLogoUI();
+          saveState();
+          renderPasses();
+          showToast('School logo updated');
+        } catch {
+          showToast('Could not load logo image', 'error');
+        }
+        schoolLogoInput.value = '';
+      });
+
+      removeSchoolLogoBtn.addEventListener('click', () => {
+        state.schoolLogo = '';
+        updateSchoolLogoUI();
+        saveState();
+        renderPasses();
+      });
+
+      // Event Listeners: Single Student Form
+      studentPhotoInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          pendingStudentPhoto = await readImageFile(file, 360);
+          updateStudentPhotoUI();
+        } catch {
+          showToast('Could not load student photo', 'error');
+        }
+        studentPhotoInput.value = '';
+      });
+
+      removeStudentPhotoBtn.addEventListener('click', () => {
+        pendingStudentPhoto = '';
+        updateStudentPhotoUI();
+      });
+
+      function clearFormFields() {
+        studentForm.reset();
+        pendingStudentPhoto = '';
+        updateStudentPhotoUI();
+      }
+
+      clearFieldsBtn.addEventListener('click', clearFormFields);
+
+      studentForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = studentNameInput.value.trim();
+        if (!name) {
+          studentNameInput.focus();
+          showToast('Please enter the student name.', 'error');
+          return;
+        }
+
+        state.passes.unshift({
+          id: 'pass_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          studentName: name,
+          grade: studentGradeInput.value.trim(),
+          studentId: studentIdInput.value.trim(),
+          parentName: parentNameInput.value.trim(),
+          pickupPerson: pickupPersonInput.value.trim(),
+          relationship: pickupRelInput.value.trim(),
+          photo: pendingStudentPhoto
+        });
+
+        saveState();
+        renderPasses();
+        clearFormFields();
+        showToast(`Added pass for ${name}`);
+      });
+
+      trySampleBtn.addEventListener('click', () => addSamplePasses(1));
+      loadSamplesBtn.addEventListener('click', () => addSamplePasses(2));
+
+      // Event Listeners: CSV Template & Dropzone
+      downloadCsvBtn.addEventListener('click', () => {
+        const csvContent = [
+          'Student Name,Year / Grade,Student ID,Parent / Guardian,Pickup Person,Relationship',
+          '"Maya Lin","Grade 2 — Room B","OAK-204","Daniel Lin","Mei-Ling Lin","Grandmother"',
+          '"Leo Alvarez","Grade 1 — Room A","OAK-118","Sofia Alvarez","Carlos Alvarez","Uncle"'
+        ].join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'welcomepass-template.csv';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast('CSV template downloaded');
+      });
+
+      csvDropzone.addEventListener('click', () => csvFileInput.click());
+      csvDropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          csvFileInput.click();
+        }
+      });
+
+      csvFileInput.addEventListener('change', (e) => {
+        handleCSVFile(e.target.files[0]);
+        csvFileInput.value = '';
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        csvDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          csvDropzone.classList.add('dropzone-active');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        csvDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          csvDropzone.classList.remove('dropzone-active');
+        });
+      });
+
+      csvDropzone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer.files[0];
+        handleCSVFile(file);
+      });
+
+      // Bulk Student Photos Matching (matches filename without extension to Student ID or Student Name)
+      bulkPhotosInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+
+        if (state.passes.length === 0) {
+          showToast('Add or import students first, then attach photos.', 'error');
+          bulkPhotosInput.value = '';
+          return;
+        }
+
+        let matched = 0;
+        for (const file of files) {
+          const baseName = file.name.replace(/\.[^/.]+$/, '').trim().toLowerCase();
+          const targetPass = state.passes.find((p) => {
+            const idMatch = p.studentId && p.studentId.trim().toLowerCase() === baseName;
+            const nameMatch = p.studentName && p.studentName.trim().toLowerCase() === baseName;
+            return idMatch || nameMatch;
+          });
+
+          if (targetPass) {
+            try {
+              targetPass.photo = await readImageFile(file, 360);
+              matched++;
+            } catch {
+              // Skip unreadable image
+            }
+          }
+        }
+
+        bulkPhotosInput.value = '';
+        if (matched > 0) {
+          saveState();
+          renderPasses();
+          showToast(`Matched ${matched} student photo${matched === 1 ? '' : 's'}`);
+        } else {
+          showToast('No filenames matched a Student ID or Student Name.', 'error');
+        }
+      });
+
+      // Delete Single Pass (Event Delegation)
+      passesGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delete-id]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-delete-id');
+        state.passes = state.passes.filter((p) => p.id !== id);
+        saveState();
+        renderPasses();
+      });
+
+      // Clear All Passes Modal
+      clearAllBtn.addEventListener('click', () => {
+        if (state.passes.length === 0) return;
+        confirmModal.classList.remove('hidden');
+      });
+
+      cancelClearBtn.addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+      });
+
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) confirmModal.classList.add('hidden');
+      });
+
+      confirmClearBtn.addEventListener('click', () => {
+        state.passes = [];
+        csvStatus.classList.add('hidden');
+        confirmModal.classList.add('hidden');
+        saveState();
+        renderPasses();
+        showToast('All passes cleared');
+      });
+
+      // Search, Theme Swatches & Print
+      searchInput.addEventListener('input', renderPasses);
+
+      themeSwatches.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.getAttribute('data-theme-swatch'));
+        });
+      });
+
+      printBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      // Initialize App
+      loadState();
+      schoolNameInput.value = state.schoolName;
+      updateSchoolLogoUI();
+      applyTheme(state.theme);
+      renderPasses();
+    })();
+  </script>
+</body>
+</html>
