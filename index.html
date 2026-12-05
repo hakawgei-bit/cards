@@ -12,23 +12,37 @@
 </head>
 <body>
   <main class="app-shell">
-    <header class="topbar"><a class="brand" href="#" aria-label="WelcomePass home"><span class="brand-mark" aria-hidden="true">W</span><span>welcomepass<span class="brand-period">.</span></span></a><span class="privacy-note"><span class="privacy-dot"></span> Your spreadsheet stays on this device</span></header>
-    <section class="intro" aria-labelledby="page-title"><div class="intro-copy"><p class="eyebrow">A warmer school-day handoff</p><h1 id="page-title">Every pickup,<br><span>a little more special.</span></h1><p class="intro-description">Turn a simple class list into lovely, easy-to-read pickup passes for the people who matter most.</p></div><div class="intro-art" aria-hidden="true"><div class="sun"></div><div class="art-hill hill-back"></div><div class="art-hill hill-front"></div><div class="art-card"><span class="art-card-star">✳</span><span class="art-card-line"></span><span class="art-card-line short"></span><span class="art-card-dot"></span></div><span class="art-sparkle sparkle-one">✳</span><span class="art-sparkle sparkle-two">✦</span></div></section>
+    <header class="topbar"><a class="brand" href="#" aria-label="WelcomePass home"><span class="brand-mark" aria-hidden="true">W</span><span>welcomepass<span class="brand-period">.</span></span></a><span class="privacy-note"><span class="privacy-dot"></span> Your information stays on this device</span></header>
+    <section class="intro" aria-labelledby="page-title"><div class="intro-copy"><p class="eyebrow">A warmer school-day handoff</p><h1 id="page-title">Every pickup,<br><span>a little more special.</span></h1><p class="intro-description">Create one quick pickup pass or turn a whole class list into beautiful, easy-to-read cards.</p></div><div class="intro-art" aria-hidden="true"><div class="sun"></div><div class="art-hill hill-back"></div><div class="art-hill hill-front"></div><div class="art-card"><span class="art-card-star">✳</span><span class="art-card-line"></span><span class="art-card-line short"></span><span class="art-card-dot"></span></div></div></section>
     <section class="workspace" aria-label="Create pickup passes">
-      <div class="setup-panel">
-        <div class="section-heading"><div class="step-number">01</div><div><h2>Start with your class list</h2><p>Download the template, fill it in, then import your CSV.</p></div></div>
-        <button id="template-button" class="template-button" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Download CSV template</button>
-        <label class="field-label" for="school-name">School or event name <span>Optional</span></label><input id="school-name" class="text-input" type="text" placeholder="e.g. Maple Grove Elementary" maxlength="60" autocomplete="organization">
-        <div class="brand-upload"><label class="field-label" for="school-logo">School logo <span>Optional</span></label><input id="school-logo" class="photo-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><p class="photo-help">Add a PNG, JPG, WebP, or GIF logo (up to 5 MB). It appears on every pass and stays on this device.</p><p id="logo-status" class="file-status" aria-live="polite">No logo selected</p></div>
-        <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Choose or drop a CSV file"><input id="csv-file" type="file" accept=".csv,text/csv" hidden><div class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="upload-text"><strong>Drop your CSV here</strong><span>or <span class="browse-link">browse files</span> · CSV up to 5 MB</span></div></div>
-        <p id="file-status" class="file-status" aria-live="polite">Nothing uploaded yet</p><div class="format-hint"><span class="hint-icon">i</span><span>Use the template columns for <b>student name</b>, <b>year / grade</b>, <b>parent / guardian</b>, <b>pickup person</b>, and optional photo details.</span></div>
-        <div class="photo-upload-area"><label class="field-label photo-label" for="photo-files">Student photos <span>Optional</span></label><input id="photo-files" class="photo-input" type="file" accept="image/*" multiple><p class="photo-help">Choose photos named after each student (for example, <b>Mila Chen.jpg</b>), or provide the exact filename in the CSV. Photos stay on this device.</p><p id="photo-status" class="file-status" aria-live="polite">No photos selected</p></div>
-        <div id="error-message" class="error-message" role="alert" hidden></div><div class="panel-actions"><button id="demo-button" class="text-button" type="button">See an example</button><button id="clear-button" class="text-button" type="button" hidden>Clear list</button></div>
+      <aside class="setup-panel">
+        <div class="section-heading"><div class="step-number">01</div><div><h2>Add a student</h2><p>Fill in a quick pass or import a CSV.</p></div></div>
+        <label class="field-label" for="school-name">School or event name <span>Optional</span></label><input id="school-name" class="text-input" type="text" placeholder="e.g. Maple Grove Elementary" maxlength="60">
+        <div class="compact-upload"><label class="field-label" for="school-logo">School logo <span>Optional</span></label><input id="school-logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><p id="logo-status" class="micro-status">No logo selected</p></div>
+        <form id="manual-form" class="manual-form">
+          <label>Student name <b>*</b><input id="manual-student" type="text" required maxlength="60" placeholder="Student’s full name"></label>
+          <div class="field-row"><label>Year / grade<input id="manual-year" type="text" maxlength="30" placeholder="Year 2"></label><label>Student ID<input id="manual-id" type="text" maxlength="30" placeholder="Optional"></label></div>
+          <label>Parent / guardian name<input id="manual-parent" type="text" maxlength="60" placeholder="Parent or guardian"></label>
+          <label>Pickup person<input id="manual-pickup" type="text" maxlength="60" placeholder="Who will collect the student?"></label>
+          <label>Relationship<input id="manual-relationship" type="text" maxlength="30" placeholder="Mother, aunt, uncle…"></label>
+          <label>Student photo <span>Optional</span><input id="manual-photo" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+          <div id="form-error" class="error-message" role="alert" hidden></div>
+          <div class="form-actions"><button id="add-pass-button" class="primary-button" type="submit">Add pickup pass</button><button id="reset-form-button" class="text-button" type="button">Clear fields</button></div>
+        </form>
+        <div class="divider-label"><span>or import a class list</span></div>
+        <button id="template-button" class="template-button" type="button">Download CSV template</button>
+        <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Choose or drop a CSV file"><input id="csv-file" type="file" accept=".csv,text/csv" hidden><div class="upload-icon" aria-hidden="true">↑</div><div class="upload-text"><strong>Drop CSV here</strong><span>or <span class="browse-link">browse files</span></span></div></div>
+        <p id="file-status" class="file-status" aria-live="polite">Nothing uploaded yet</p>
+        <div class="photo-import"><label class="field-label" for="photo-files">Student photos <span>Optional</span></label><input id="photo-files" type="file" accept="image/*" multiple><p id="photo-status" class="micro-status">No photos selected</p></div>
+        <div id="error-message" class="error-message" role="alert" hidden></div>
+        <button id="clear-all-button" class="text-button clear-all" type="button" hidden>Clear all passes</button>
+      </aside>
+      <div class="preview-panel">
+        <div class="preview-header"><div class="section-heading"><div class="step-number">02</div><div><h2>Your pickup passes</h2><p id="preview-subtitle">Your beautiful passes will appear here.</p></div></div><button id="print-button" class="print-button" type="button" disabled><span>Print passes</span></button></div>
+        <div id="pass-grid" class="pass-grid" aria-live="polite"><div class="empty-state"><strong>Your first pass is ready to be made.</strong><p>Enter a student or import a class list to begin.</p></div></div>
       </div>
-      <div class="preview-panel"><div class="preview-header"><div class="section-heading"><div class="step-number">02</div><div><h2>Your pickup passes</h2><p id="preview-subtitle">Your beautiful passes will appear here.</p></div></div><button id="print-button" class="print-button" type="button" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7v-6Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Print passes</span></button></div>
-        <div id="pass-grid" class="pass-grid" aria-live="polite"><div class="empty-state"><div class="empty-illustration" aria-hidden="true"><div class="empty-sun"></div><div class="empty-pass"><span>✳</span><i></i><i></i></div></div><strong>A little joy, coming right up.</strong><p>Import a spreadsheet or view the example to see your passes take shape.</p></div></div>
-      </div>
-    </section><footer><span>Made for smoother, kinder school pickups.</span><span>Print, cut, and share with your school community.</span></footer>
+    </section>
+    <footer><span>Made for smoother, kinder school pickups.</span><span>Print, cut, and share securely.</span></footer>
   </main><script src="app.js"></script>
 </body>
 </html>

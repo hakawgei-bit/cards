@@ -1,106 +1,63 @@
-const fileInput = document.querySelector('#csv-file');
-const photoInput = document.querySelector('#photo-files');
-const logoInput = document.querySelector('#school-logo');
-const dropZone = document.querySelector('#drop-zone');
-const fileStatus = document.querySelector('#file-status');
-const photoStatus = document.querySelector('#photo-status');
-const logoStatus = document.querySelector('#logo-status');
-const errorMessage = document.querySelector('#error-message');
-const passGrid = document.querySelector('#pass-grid');
-const previewSubtitle = document.querySelector('#preview-subtitle');
-const printButton = document.querySelector('#print-button');
-const clearButton = document.querySelector('#clear-button');
-const schoolNameInput = document.querySelector('#school-name');
-let currentRows = [];
-let sourceName = '';
-let photoFiles = [];
-let logoFile = null;
-let logoURL = '';
-const photoURLs = new Map();
-const aliases = {
-  student: ['student', 'studentname', 'child', 'childname', 'pupil', 'pupilname', 'nameofstudent', 'nameofchild', 'learner'],
-  studentId: ['studentid', 'id', 'studentnumber', 'pupilid', 'pupilnumber'],
-  year: ['year', 'schoolyear', 'grade', 'class', 'yeargrade', 'gradelevel', 'classyear', 'form'],
-  parent: ['parent', 'parentname', 'parents', 'parentsname', 'parentguardian', 'parentguardians', 'guardian', 'guardianname', 'familyname', 'contactname'],
-  pickup: ['pickup', 'pickupperson', 'pickupname', 'authorizedpickup', 'authorizedperson', 'authorizedadult', 'collectby', 'collectedby', 'collector', 'alternatepickup', 'emergencypickup'],
-  relationship: ['relationship', 'relation', 'pickuprelationship', 'relationshiptostudent', 'relationtostudent', 'howrelated'],
-  photo: ['photo', 'photofilename', 'image', 'imagefilename', 'photofile', 'studentphoto']
+const els = {
+  csv: document.querySelector('#csv-file'), photos: document.querySelector('#photo-files'), logo: document.querySelector('#school-logo'),
+  drop: document.querySelector('#drop-zone'), fileStatus: document.querySelector('#file-status'), photoStatus: document.querySelector('#photo-status'), logoStatus: document.querySelector('#logo-status'),
+  error: document.querySelector('#error-message'), formError: document.querySelector('#form-error'), grid: document.querySelector('#pass-grid'), subtitle: document.querySelector('#preview-subtitle'),
+  print: document.querySelector('#print-button'), clearAll: document.querySelector('#clear-all-button'), school: document.querySelector('#school-name'),
+  form: document.querySelector('#manual-form'), student: document.querySelector('#manual-student'), year: document.querySelector('#manual-year'), id: document.querySelector('#manual-id'),
+  parent: document.querySelector('#manual-parent'), pickup: document.querySelector('#manual-pickup'), relationship: document.querySelector('#manual-relationship'), photo: document.querySelector('#manual-photo')
 };
-function normalizeHeader(value) { return value.toLocaleLowerCase().replace(/[^a-z0-9]/g, ''); }
-function parseCSV(text) {
-  const input = text.replace(/^\uFEFF/, ''); const rows = []; let row = []; let value = ''; let quoted = false;
-  for (let i = 0; i < input.length; i += 1) {
-    const char = input[i];
-    if (quoted) { if (char === '"' && input[i + 1] === '"') { value += '"'; i += 1; } else if (char === '"') quoted = false; else value += char; }
-    else if (char === '"' && value.length === 0) quoted = true;
-    else if (char === ',') { row.push(value.trim()); value = ''; }
-    else if (char === '\n' || char === '\r') { if (char === '\r' && input[i + 1] === '\n') i += 1; row.push(value.trim()); if (row.some((cell) => cell !== '')) rows.push(row); row = []; value = ''; }
-    else value += char;
-  }
-  row.push(value.trim()); if (row.some((cell) => cell !== '')) rows.push(row);
-  if (quoted) throw new Error('One of the quoted cells is not closed. Check the CSV formatting and try again.');
-  if (rows.length < 2) throw new Error('This CSV needs a header row and at least one student row.');
-  const headers = rows[0].map((header) => header.trim()); const indexes = {};
-  for (const [field, names] of Object.entries(aliases)) indexes[field] = headers.findIndex((header) => names.includes(normalizeHeader(header)));
-  if (indexes.student < 0) throw new Error('We couldn’t find a student name column. Try a header like “Student Name” or “Child”.');
-  return rows.slice(1).map((cells) => { const get = (field) => indexes[field] < 0 ? '' : (cells[indexes[field]] || '').trim(); return { student: get('student'), studentId: get('studentId'), year: get('year'), parent: get('parent'), pickup: get('pickup'), relationship: get('relationship'), photo: get('photo') }; }).filter((record) => record.student);
+let rows = [];
+let csvName = '';
+let photoFiles = [];
+let manualPhoto = null;
+let logoFile = null;
+const objectURLs = new Map();
+const aliases = {
+  student:['student','studentname','child','childname','pupil','pupilname','nameofstudent','nameofchild','learner'], studentId:['studentid','id','studentnumber','pupilid','pupilnumber'],
+  year:['year','schoolyear','grade','class','yeargrade','gradelevel','classyear','form'], parent:['parent','parentname','parents','parentsname','parentguardian','parentguardians','guardian','guardianname','familyname','contactname'],
+  pickup:['pickup','pickupperson','pickupname','authorizedpickup','authorizedperson','authorizedadult','collectby','collectedby','collector','alternatepickup','emergencypickup'], relationship:['relationship','relation','pickuprelationship','relationshiptostudent','relationtostudent','howrelated'], photo:['photo','photofilename','image','imagefilename','photofile','studentphoto']
+};
+function normalize(value) { return value.toLocaleLowerCase().replace(/[^a-z0-9]/g, ''); }
+function escapeHTML(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function initials(name) { return name.trim().split(/\s+/).slice(0,2).map(p => p[0] || '').join('').toUpperCase() || '★'; }
+function csvParse(text) {
+  const input=text.replace(/^\uFEFF/,''), out=[]; let row=[], value='', quoted=false;
+  for(let i=0;i<input.length;i++) { const c=input[i]; if(quoted){if(c==='"'&&input[i+1]==='"'){value+='"';i++;}else if(c==='"')quoted=false;else value+=c;} else if(c==='"'&&value.length===0)quoted=true; else if(c===','){row.push(value.trim());value='';} else if(c==='\n'||c==='\r'){if(c==='\r'&&input[i+1]==='\n')i++;row.push(value.trim());if(row.some(x=>x!==''))out.push(row);row=[];value='';}else value+=c; }
+  row.push(value.trim());if(row.some(x=>x!==''))out.push(row);
+  if(quoted)throw new Error('A quoted CSV cell is not closed.'); if(out.length<2)throw new Error('The CSV needs a header row and at least one student row.');
+  const headers=out[0].map(h=>h.trim()), index={}; for(const [field,names] of Object.entries(aliases))index[field]=headers.findIndex(h=>names.includes(normalize(h))); if(index.student<0)throw new Error('Could not find a Student Name column.');
+  return out.slice(1).map(cells=>{const get=f=>index[f]<0?'':(cells[index[f]]||'').trim();return{student:get('student'),studentId:get('studentId'),year:get('year'),parent:get('parent'),pickup:get('pickup'),relationship:get('relationship'),photo:get('photo')};}).filter(r=>r.student);
 }
-function escapeHTML(value) { return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]); }
-function initials(name) { return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toLocaleUpperCase() || '★'; }
-function fileKey(filename) { return normalizeHeader(filename.replace(/\.[^.]+$/, '')); }
-function getPhotoURL(person) {
-  const keys = [person.photo && fileKey(person.photo), person.studentId && fileKey(person.studentId), fileKey(person.student)].filter(Boolean);
-  for (const key of keys) { const matches = photoFiles.filter((file) => fileKey(file.name) === key); if (matches.length === 1) { if (!photoURLs.has(matches[0])) photoURLs.set(matches[0], URL.createObjectURL(matches[0])); return photoURLs.get(matches[0]); } }
+function keyFromFilename(name){return normalize(name.replace(/\.[^.]+$/,''));}
+function makeURL(file){if(!objectURLs.has(file))objectURLs.set(file,URL.createObjectURL(file));return objectURLs.get(file);}
+function findPhoto(record){
+  if(record.manualPhoto)return makeURL(record.manualPhoto);
+  const keys=[record.photo&&keyFromFilename(record.photo),record.studentId&&normalize(record.studentId),keyFromFilename(record.student)].filter(Boolean);
+  for(const key of keys){const matches=photoFiles.filter(f=>keyFromFilename(f.name)===key);if(matches.length===1)return makeURL(matches[0]);}
   return '';
 }
-function renderPasses(rows) {
-  currentRows = rows; const school = schoolNameInput.value.trim();
-  const logo = logoURL ? `<img class="school-logo" src="${logoURL}" alt="${escapeHTML(school || 'School')} logo">` : '';
-  passGrid.innerHTML = rows.map((person, index) => {
-    const pickupName = person.pickup || person.parent || 'Please confirm with school';
-    const pickupLabel = person.pickup ? 'TODAY’S PICKUP PERSON' : person.parent ? 'PARENT / GUARDIAN' : 'PICKUP CONTACT';
-    const parentText = person.parent && person.pickup && person.parent !== person.pickup ? person.parent : '';
-    const photoURL = getPhotoURL(person);
-    const portrait = photoURL ? `<img class="student-avatar student-photo" src="${photoURL}" alt="Photo of ${escapeHTML(person.student)}">` : `<div class="student-avatar" aria-hidden="true">${escapeHTML(initials(person.student))}</div>`;
-    return `<article class="pass-card" aria-label="Pickup pass for ${escapeHTML(person.student)}"><div class="pass-topline">${logo}<span class="pass-brand"><span class="mini-mark">W</span> WELCOMEPASS</span><span class="pass-serial">PASS ${String(index + 1).padStart(3, '0')}</span></div><div class="pass-school">${escapeHTML(school || 'SCHOOL PICKUP PASS')}</div><div class="pass-main">${portrait}<div class="student-details"><span class="micro-label">THIS PASS IS FOR</span><h3>${escapeHTML(person.student)}</h3><span class="student-year">${escapeHTML(person.year || 'Student')}${person.year ? ' · School year' : ''}</span></div></div><div class="pass-divider"><span></span><i>✳</i><span></span></div><div class="pickup-details"><div><span class="micro-label">${pickupLabel}</span><strong>${escapeHTML(pickupName)}</strong>${parentText ? `<small>Parent / guardian: ${escapeHTML(parentText)}</small>` : ''}<small>${person.relationship ? `Relationship: ${escapeHTML(person.relationship)}` : 'Please have this pass ready at pickup.'}</small></div><div class="pickup-stamp" aria-hidden="true">${escapeHTML(initials(pickupName))}</div></div><div class="pass-footer"><span>THANK YOU FOR HELPING THEM GET HOME SAFELY</span><span>✦</span></div></article>`;
+function render(){
+  const school=els.school.value.trim();
+  const logoURL=logoFile?makeURL(logoFile):'';
+  els.grid.innerHTML=rows.map((person,index)=>{
+    const photo=findPhoto(person); const pickup=person.pickup||person.parent||'Please confirm with school';
+    const pickupLabel=person.pickup?'TODAY’S PICKUP PERSON':person.parent?'PARENT / GUARDIAN':'PICKUP CONTACT';
+    const parentText=person.parent&&person.pickup&&person.parent!==person.pickup?person.parent:'';
+    const avatar=photo?`<img class="student-avatar student-photo" src="${photo}" alt="Photo of ${escapeHTML(person.student)}">`:`<div class="student-avatar">${escapeHTML(initials(person.student))}</div>`;
+    const logo=logoURL?`<img class="school-logo" src="${logoURL}" alt="${escapeHTML(school||'School')} logo">`:'';
+    return `<article class="pass-card" aria-label="Pickup pass for ${escapeHTML(person.student)}"><div class="pass-topline">${logo}<span class="pass-brand"><span class="mini-mark">W</span> WELCOMEPASS</span><span class="pass-serial">PASS ${String(index+1).padStart(3,'0')}</span></div><div class="pass-school">${escapeHTML(school||'SCHOOL PICKUP PASS')}</div><div class="pass-main">${avatar}<div class="student-details"><span class="micro-label">THIS PASS IS FOR</span><h3>${escapeHTML(person.student)}</h3><span class="student-year">${escapeHTML(person.year||'Student')}${person.year?' · School year':''}</span></div></div><div class="pass-divider"><span></span><i>✳</i><span></span></div><div class="pickup-details"><div><span class="micro-label">${pickupLabel}</span><strong>${escapeHTML(pickup)}</strong>${parentText?`<small>Parent / guardian: ${escapeHTML(parentText)}</small>`:''}<small>${person.relationship?`Relationship: ${escapeHTML(person.relationship)}`:'Please have this pass ready at pickup.'}</small></div><div class="pickup-stamp">${escapeHTML(initials(pickup))}</div></div><div class="pass-footer"><span>THANK YOU FOR HELPING THEM GET HOME SAFELY</span><span>✦</span></div></article>`;
   }).join('');
-  const photoCount = rows.filter((person) => getPhotoURL(person)).length;
-  previewSubtitle.textContent = `${rows.length} ${rows.length === 1 ? 'pass' : 'passes'}${photoCount ? ` · ${photoCount} photo${photoCount === 1 ? '' : 's'}` : ''}${logoURL ? ' · School logo added' : ''}${sourceName ? ` · ${sourceName}` : ''}`;
-  printButton.disabled = rows.length === 0; clearButton.hidden = rows.length === 0;
+  els.subtitle.textContent=`${rows.length} ${rows.length===1?'pass':'passes'}${csvName?` · ${csvName}`:''}${logoFile?' · logo added':''}`;
+  els.print.disabled=rows.length===0; els.clearAll.hidden=rows.length===0;
 }
-function showError(message) { errorMessage.textContent = message; errorMessage.hidden = false; }
-function clearError() { errorMessage.textContent = ''; errorMessage.hidden = true; }
-async function loadFile(file) {
-  clearError(); if (!file) return;
-  if (!file.name.toLocaleLowerCase().endsWith('.csv') && file.type !== 'text/csv') { showError('Please choose a CSV file. You can export Excel or Google Sheets as CSV first.'); return; }
-  if (file.size > 5 * 1024 * 1024) { showError('That file is over 5 MB. Please export a smaller class list.'); return; }
-  try { const rows = parseCSV(await file.text()); if (!rows.length) throw new Error('No student names were found in the rows below the headers.'); sourceName = file.name; fileStatus.textContent = `${file.name} · ${rows.length} ${rows.length === 1 ? 'student' : 'students'}`; renderPasses(rows); }
-  catch (error) { showError(error.message || 'We couldn’t read that file. Please check that it is a valid CSV.'); }
-}
-function downloadTemplate() {
-  const content = 'Student Name,Year / Grade,Parent / Guardian Name,Pickup Person,Relationship,Student ID,Photo Filename\r\n,,,,,,\r\n';
-  const url = URL.createObjectURL(new Blob(['\uFEFF', content], { type: 'text/csv;charset=utf-8' })); const link = document.createElement('a'); link.href = url; link.download = 'welcomepass-class-list-template.csv'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-function setPhotos(files) {
-  clearError(); const selected = Array.from(files || []); const invalid = selected.find((file) => !file.type.startsWith('image/'));
-  if (invalid) { showError(`“${invalid.name}” is not a supported image. Please choose image files only.`); photoInput.value = ''; return; }
-  const oversized = selected.find((file) => file.size > 5 * 1024 * 1024); if (oversized) { showError(`“${oversized.name}” is over 5 MB. Please choose a smaller photo.`); photoInput.value = ''; return; }
-  photoURLs.forEach((url) => URL.revokeObjectURL(url)); photoURLs.clear(); photoFiles = selected; photoStatus.textContent = selected.length ? `${selected.length} photo${selected.length === 1 ? '' : 's'} selected` : 'No photos selected'; if (currentRows.length) renderPasses(currentRows);
-}
-function setLogo(file) {
-  clearError();
-  if (!file) { if (logoURL) URL.revokeObjectURL(logoURL); logoURL = ''; logoFile = null; logoStatus.textContent = 'No logo selected'; if (currentRows.length) renderPasses(currentRows); return; }
-  if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)) { showError('Please choose a PNG, JPG, WebP, or GIF logo.'); logoInput.value = ''; return; }
-  if (file.size > 5 * 1024 * 1024) { showError('The school logo is over 5 MB. Please choose a smaller image.'); logoInput.value = ''; return; }
-  if (logoURL) URL.revokeObjectURL(logoURL); logoFile = file; logoURL = URL.createObjectURL(file); logoStatus.textContent = `${file.name} selected`; if (currentRows.length) renderPasses(currentRows);
-}
-dropZone.addEventListener('click', (event) => { if (!event.target.closest('input')) fileInput.click(); });
-dropZone.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); fileInput.click(); } });
-fileInput.addEventListener('change', (event) => loadFile(event.target.files[0])); photoInput.addEventListener('change', (event) => setPhotos(event.target.files)); logoInput.addEventListener('change', (event) => setLogo(event.target.files[0]));
-for (const eventName of ['dragenter', 'dragover']) dropZone.addEventListener(eventName, (event) => { event.preventDefault(); dropZone.classList.add('is-dragging'); });
-for (const eventName of ['dragleave', 'drop']) dropZone.addEventListener(eventName, (event) => { event.preventDefault(); dropZone.classList.remove('is-dragging'); });
-dropZone.addEventListener('drop', (event) => loadFile(event.dataTransfer.files[0]));
-schoolNameInput.addEventListener('input', () => { if (currentRows.length) renderPasses(currentRows); }); printButton.addEventListener('click', () => window.print()); document.querySelector('#template-button').addEventListener('click', downloadTemplate);
-document.querySelector('#demo-button').addEventListener('click', () => { clearError(); sourceName = 'Sample class list'; fileStatus.textContent = 'Sample list · 3 students'; renderPasses([{ student: 'Mila Chen', studentId: '', year: 'Year 2', parent: 'Sophie Chen', pickup: 'Sophie Chen', relationship: 'Mother', photo: '' }, { student: 'Theo Williams', studentId: '', year: 'Year 4', parent: 'Jordan Williams', pickup: 'Auntie Maya Williams', relationship: 'Aunt', photo: '' }, { student: 'Amara Patel', studentId: '', year: 'Kindergarten', parent: 'Ravi & Nisha Patel', pickup: 'Nisha Patel', relationship: 'Mother', photo: '' }]); });
-clearButton.addEventListener('click', () => { currentRows = []; sourceName = ''; fileInput.value = ''; photoURLs.forEach((url) => URL.revokeObjectURL(url)); photoURLs.clear(); photoFiles = []; photoInput.value = ''; setLogo(null); fileStatus.textContent = 'Nothing uploaded yet'; photoStatus.textContent = 'No photos selected'; previewSubtitle.textContent = 'Your beautiful passes will appear here.'; passGrid.innerHTML = '<div class="empty-state"><div class="empty-illustration"><div class="empty-sun"></div><div class="empty-pass"><span>✳</span><i></i><i></i></div></div><strong>A little joy, coming right up.</strong><p>Import a spreadsheet or view the example to see your passes take shape.</p></div>'; printButton.disabled = true; clearButton.hidden = true; clearError(); });
-window.addEventListener('pagehide', () => { photoURLs.forEach((url) => URL.revokeObjectURL(url)); if (logoURL) URL.revokeObjectURL(logoURL); });
+function showError(el,message){el.textContent=message;el.hidden=false;} function clearError(){els.error.hidden=true;els.error.textContent='';els.formError.hidden=true;els.formError.textContent='';}
+async function loadCSV(file){clearError();if(!file)return;if(!file.name.toLowerCase().endsWith('.csv')){showError(els.error,'Please choose a CSV file.');return;}if(file.size>5*1024*1024){showError(els.error,'The CSV is over 5 MB.');return;}try{const newRows=csvParse(await file.text());if(!newRows.length)throw new Error('No student names were found.');rows=[...rows,...newRows];csvName=file.name;els.fileStatus.textContent=`${file.name} · ${newRows.length} students added`;render();}catch(error){showError(els.error,error.message||'Could not read the CSV.');}}
+function setPhotos(files){clearError();const selected=Array.from(files||[]);const bad=selected.find(f=>!f.type.startsWith('image/'));const large=selected.find(f=>f.size>5*1024*1024);if(bad){showError(els.error,`“${bad.name}” is not an image.`);return;}if(large){showError(els.error,`“${large.name}” is over 5 MB.`);return;}photoFiles=selected;els.photoStatus.textContent=selected.length?`${selected.length} photo${selected.length===1?'':'s'} selected`:'No photos selected';render();}
+els.form.addEventListener('submit',event=>{event.preventDefault();clearError();const student=els.student.value.trim();if(!student){showError(els.formError,'Enter a student name.');return;}const photo=els.photo.files[0];if(photo&&photo.size>5*1024*1024){showError(els.formError,'The photo is over 5 MB.');return;}rows.push({student,studentId:els.id.value.trim(),year:els.year.value.trim(),parent:els.parent.value.trim(),pickup:els.pickup.value.trim(),relationship:els.relationship.value.trim(),manualPhoto:photo||null,photo:''});render();els.form.reset();els.student.focus();});
+document.querySelector('#reset-form-button').addEventListener('click',()=>{els.form.reset();clearError();els.student.focus();});
+els.school.addEventListener('input',render);els.logo.addEventListener('change',event=>{clearError();const file=event.target.files[0];if(!file){logoFile=null;els.logoStatus.textContent='No logo selected';render();return;}if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>5*1024*1024){showError(els.error,'Use a PNG, JPG, WebP or GIF under 5 MB.');els.logo.value='';return;}logoFile=file;els.logoStatus.textContent=`${file.name} selected`;render();});
+els.csv.addEventListener('change',e=>loadCSV(e.target.files[0]));els.photos.addEventListener('change',e=>setPhotos(e.target.files));
+els.drop.addEventListener('click',()=>els.csv.click());els.drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ') {e.prevent.preventDefault();els.csv.click();}});for(const name of ['dragenter','dragover'])els.drop.addEventListener(name,e=>{e.preventDefault();els.drop.classList.add('is-dragging');});for(const name of ['dragleave','drop'])els.drop.addEventListener(name,e=>{e.preventDefault();els.drop.classList.remove('is-dragging');});els.drop.addEventListener('drop',e=>loadCSV(e.dataTransfer.files[0]););
+els.print.addEventListener('click',()=>window.print());els.clearAll.addEventListener('click',()=>{rows=[];csvName='';els.csv.value='';els.photos.value='';photoFiles=[];els.fileStatus.textContent='Nothing uploaded yet';els.photoStatus.textContent='No photos selected';els.grid.innerHTML='<div class="empty-state"><strong>Your first pass is ready to be made.</strong><p>Enter a student or import a class list to begin.</p></div>';els.subtitle.textContent='Your beautiful passes will appear here.';els.print.disabled=true;els.clearAll.hidden=true;clearError();});
+document.querySelector('#template-button').addEventListener('click',()=>{const content='Student Name,Year / Grade,Parent / Guardian Name,Pickup Person,Relationship,Student ID,Photo Filename\r\n,,,,,,\r\n';const url=URL.createObjectURL(new Blob(['\uFEFF'+content],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='welcomepass-class-list-template.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+window.addEventListener('pagehide',()=>objectURLs.forEach(url=>URL.revokeObjectURL(url)));
