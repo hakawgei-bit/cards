@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ee">
+  <title>WelcomePass — School pickup passes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="WelcomePass home">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <span>welcomepass<span class="brand-period">.</span></span>
+      </a>
+      <span class="privacy-note"><span class="privacy-dot"></span> Your spreadsheet stays on this device</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow">A warmer school-day handoff</p>
+        <h1 id="page-title">Every pickup,<br><span>a little more special.</span></h1>
+        <p class="intro-description">Turn a simple class list into lovely, easy-to-read pickup passes for the people who matter most.</p>
+      </div>
+      <div class="intro-art" aria-hidden="true">
+        <div class="sun"></div><div class="art-hill hill-back"></div><div class="art-hill hill-front"></div>
+        <div class="art-card"><span class="art-card-star">✳</span><span class="art-card-line"></span><span class="art-card-line short"></span><span class="art-card-dot"></span></div>
+        <span class="art-sparkle sparkle-one">✳</span><span class="art-sparkle sparkle-two">✦</span>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Create pickup passes">
+      <div class="setup-panel">
+        <div class="section-heading">
+          <div class="step-number">01</div>
+          <div><h2>Start with your class list</h2><p>Upload a CSV spreadsheet to make a pass for each student.</p></div>
+        </div>
+
+        <label class="field-label" for="school-name">School or event name <span>Optional</span></label>
+        <input id="school-name" class="text-input" type="text" placeholder="e.g. Maple Grove Elementary" maxlength="60" autocomplete="organization">
+
+        <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Choose or drop a CSV file">
+          <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
+          <div class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="upload-text"><strong>Drop your CSV here</strong><span>or <span class="browse-link">browse files</span> · CSV up to 5 MB</span></div>
+        </div>
+        <p id="file-status" class="file-status" aria-live="polite">Nothing uploaded yet</p>
+        <div class="format-hint"><span class="hint-icon">i</span><span>Include columns for <b>student name</b>, <b>year / grade</b>, <b>parent name</b>, and <b>pickup person</b>. We’ll match common column names automatically.</span></div>
+        <div id="error-message" class="error-message" role="alert" hidden></div>
+        <div class="panel-actions"><button id="demo-button" class="text-button" type="button">See an example</button><button id="clear-button" class="text-button" type="button" hidden>Clear list</button></div>
+      </div>
+
+      <div class="preview-panel">
+        <div class="preview-header">
+          <div class="section-heading">
+            <div class="step-number">02</div>
+            <div><h2>Your pickup passes</h2><p id="preview-subtitle">Your beautiful passes will appear here.</p></div>
+          </div>
+          <button id="print-button" class="print-button" type="button" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7v-6Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Print passes</span></button>
+        </div>
+        <div id="pass-grid" class="pass-grid" aria-live="polite">
+          <div class="empty-state">
+            <div class="empty-illustration" aria-hidden="true"><div class="empty-sun"></div><div class="empty-pass"><span>✳</span><i></i><i></i></div></div>
+            <strong>A little joy, coming right up.</strong><p>Import a spreadsheet or view the example to see your passes take shape.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer><span>Made for smoother, kinder school pickups.</span><span>Print, cut, and share with your school community.</span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
