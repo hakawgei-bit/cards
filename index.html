@@ -133,6 +133,10 @@
        PRINT STYLES (@media print)
        ========================================= */
     @media print {
+      @page {
+        margin: 0.25in;
+      }
+
       * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -158,9 +162,11 @@
 
       #passes-grid {
         display: grid !important;
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 16px !important;
-        padding: 8px !important;
+        grid-template-columns: repeat(2, 3.375in) !important;
+        grid-auto-rows: 2.125in !important;
+        justify-content: center !important;
+        gap: 0.2in !important;
+        padding: 0 !important;
       }
 
       /* Single-card print mode */
@@ -169,21 +175,72 @@
       }
 
       body.printing-single #passes-grid {
-        grid-template-columns: minmax(0, 380px) !important;
-        justify-content: center !important;
+        grid-template-columns: 3.375in !important;
       }
 
       .pass-cut-wrapper {
-        border: 1.25px dashed #BFB8AA !important;
-        padding: 10px !important;
-        border-radius: 0.85rem !important;
+        box-sizing: border-box !important;
+        width: 3.375in !important;
+        height: 2.125in !important;
+        overflow: hidden !important;
+        border: 1px dashed #BFB8AA !important;
+        padding: 0 !important;
+        border-radius: 0.08in !important;
         break-inside: avoid !important;
         page-break-inside: avoid !important;
       }
 
       .pass-card {
+        box-sizing: border-box !important;
+        width: 118.4% !important;
+        height: 118.8% !important;
+        max-width: none !important;
+        transform: scale(0.85) !important;
+        transform-origin: top left !important;
         box-shadow: none !important;
-        transform: none !important;
+      }
+
+      .pass-card > div:not([class~="h-2"]) {
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+      }
+
+      .pass-card [class~="p-3.5"],
+      .pass-card [class~="p-4"] {
+        padding: 8px !important;
+      }
+
+      .pass-card [class~="gap-4"] {
+        gap: 8px !important;
+      }
+
+      .pass-card [class~="w-16"],
+      .pass-card [class~="h-16"] {
+        width: 48px !important;
+        height: 48px !important;
+      }
+
+      .pass-card [class*="space-y-"] > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 4px !important;
+      }
+
+      body[data-pass-design="lanyard"] #passes-grid {
+        grid-template-columns: repeat(3, 2.125in) !important;
+        grid-auto-rows: 3.375in !important;
+      }
+
+      body.printing-single[data-pass-design="lanyard"] #passes-grid {
+        grid-template-columns: 2.125in !important;
+      }
+
+      body[data-pass-design="lanyard"] .pass-cut-wrapper {
+        width: 2.125in !important;
+        height: 3.375in !important;
+      }
+
+      body[data-pass-design="lanyard"] .pass-card {
+        width: 118.8% !important;
+        height: 118.4% !important;
       }
 
       .pass-actions-bar {
@@ -192,7 +249,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-forest/15 selection:text-forest" data-pass-theme="forest">
+<body class="min-h-screen flex flex-col selection:bg-forest/15 selection:text-forest" data-pass-theme="forest" data-pass-design="editorial">
 
   <!-- Top Navigation Bar -->
   <header class="no-print sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-stonewarm/80">
@@ -291,16 +348,18 @@
       <!-- Divider -->
       <div class="hidden lg:block w-px h-14 bg-stonewarm"></div>
 
-      <!-- 5 School Color Palettes -->
+      <!-- 5 Card Themes -->
       <div class="shrink-0">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-ink/50 mb-2.5">School Color Palette</p>
-        <div class="flex flex-wrap items-center gap-2.5" role="radiogroup" aria-label="School color palette">
-          <button type="button" data-theme-swatch="forest" title="Forest Green" aria-label="Forest Green" class="swatch-btn w-8 h-8 rounded-full bg-[#1F4E3D] ring-2 ring-offset-2 ring-[#1F4E3D] transition-transform hover:scale-110"></button>
-          <button type="button" data-theme-swatch="navy" title="Navy Classic" aria-label="Navy Classic" class="swatch-btn w-8 h-8 rounded-full bg-[#1E3A5F] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
-          <button type="button" data-theme-swatch="terracotta" title="Terracotta Warmth" aria-label="Terracotta Warmth" class="swatch-btn w-8 h-8 rounded-full bg-[#B85A3F] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
-          <button type="button" data-theme-swatch="plum" title="Plum Academy" aria-label="Plum Academy" class="swatch-btn w-8 h-8 rounded-full bg-[#5B3256] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
-          <button type="button" data-theme-swatch="slate" title="Slate Charcoal" aria-label="Slate Charcoal" class="swatch-btn w-8 h-8 rounded-full bg-[#334155] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-ink/50 mb-2.5">Card Theme</p>
+        <div class="flex flex-wrap items-center gap-2.5" role="group" aria-label="Card theme">
+          <button type="button" data-theme-swatch="forest" title="Forest Green" aria-label="Forest Green" aria-pressed="true" class="swatch-btn w-8 h-8 rounded-full bg-[#1F4E3D] ring-2 ring-offset-2 ring-[#1F4E3D] transition-transform hover:scale-110"></button>
+          <button type="button" data-theme-swatch="navy" title="Navy Classic" aria-label="Navy Classic" aria-pressed="false" class="swatch-btn w-8 h-8 rounded-full bg-[#1E3A5F] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
+          <button type="button" data-theme-swatch="terracotta" title="Terracotta Warmth" aria-label="Terracotta Warmth" aria-pressed="false" class="swatch-btn w-8 h-8 rounded-full bg-[#B85A3F] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
+          <button type="button" data-theme-swatch="plum" title="Plum Academy" aria-label="Plum Academy" aria-pressed="false" class="swatch-btn w-8 h-8 rounded-full bg-[#5B3256] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
+          <button type="button" data-theme-swatch="slate" title="Slate Charcoal" aria-label="Slate Charcoal" aria-pressed="false" class="swatch-btn w-8 h-8 rounded-full bg-[#334155] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
         </div>
+        <p class="mt-2 text-[10px] text-ink/50">CR80: 3.375 × 2.125 in (85.6 × 54 mm)</p>
+        <p class="text-[10px] text-ink/50">Print at 100% / Actual size; lanyard prints portrait.</p>
       </div>
     </div>
   </section>
@@ -1239,6 +1298,7 @@
           const t = btn.getAttribute('data-theme-swatch');
           btn.classList.remove('ring-[#1F4E3D]', 'ring-[#1E3A5F]', 'ring-[#B85A3F]', 'ring-[#5B3256]', 'ring-[#334155]', 'ring-transparent');
           btn.classList.add(t === themeName ? ringMap[t] : 'ring-transparent');
+          btn.setAttribute('aria-pressed', String(t === themeName));
         });
         saveState();
         renderLivePreview();
@@ -1248,6 +1308,7 @@
       // Apply Card Design Template
       function applyDesign(designName) {
         state.design = designName;
+        document.body.setAttribute('data-pass-design', designName);
         designButtons.forEach((btn) => {
           const isSelected = btn.getAttribute('data-design') === designName;
           const dot = btn.querySelector('.design-dot');
