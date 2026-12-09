@@ -107,6 +107,13 @@
        ========================================= */
     .pass-card {
       transition: transform 0.2s ease, box-shadow 0.2s ease;
+      background-image: linear-gradient(135deg, #FCFBF8 0%, #F3F7F2 55%, #F0F4FA 100%);
+      background-position: center;
+      background-size: cover;
+    }
+
+    .pass-card.has-card-background {
+      background-image: linear-gradient(rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.78)), var(--card-background-image);
     }
 
     .pass-card:hover {
@@ -442,6 +449,25 @@
                     </button>
                   </div>
                 </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-ink/80 mb-1.5">
+                  Card background image <span class="font-normal text-ink/45">(Optional, applies to all passes)</span>
+                </label>
+                <div class="flex items-center gap-3">
+                  <img id="card-background-preview" src="" alt="Card background preview" class="hidden w-12 h-12 rounded-xl border border-stonewarm object-cover shrink-0" />
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label for="card-background-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stonewarm bg-white hover:bg-paper text-xs font-semibold text-ink transition">
+                      Upload background
+                    </label>
+                    <input type="file" id="card-background-input" accept="image/*" class="hidden" />
+                    <button type="button" id="remove-card-background" class="hidden px-2.5 py-2 rounded-xl text-xs font-medium text-terracotta hover:bg-terracotta/10 transition">
+                      Remove
+                    </button>
+                  </div>
+                </div>
+                <p class="mt-1.5 text-[10px] text-ink/50">A soft gradient is used when no image is selected. Images stay on this device.</p>
               </div>
             </div>
           </div>
@@ -816,6 +842,7 @@
       let state = {
         schoolName: 'Oakridge Elementary',
         schoolLogo: '',
+        cardBackground: '',
         theme: 'forest',
         design: 'editorial', // 'editorial' | 'modern' | 'lanyard' | 'minimal'
         passes: []
@@ -830,6 +857,9 @@
       const schoolLogoPreview = document.getElementById('school-logo-preview');
       const schoolLogoPlaceholder = document.getElementById('school-logo-placeholder');
       const removeSchoolLogoBtn = document.getElementById('remove-school-logo');
+      const cardBackgroundInput = document.getElementById('card-background-input');
+      const cardBackgroundPreview = document.getElementById('card-background-preview');
+      const removeCardBackgroundBtn = document.getElementById('remove-card-background');
 
       const tabSingle = document.getElementById('tab-single');
       const tabBatch = document.getElementById('tab-batch');
@@ -933,7 +963,7 @@
       }
 
       // Utility: Resize uploaded image cleanly for fast localStorage & crisp printing
-      function readImageFile(file, maxDimension = 400) {
+      function readImageFile(file, maxDimension = 400, outputType = 'image/png', quality = 0.9) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onerror = () => reject(new Error('Could not read file'));
@@ -955,8 +985,12 @@
               canvas.width = width;
               canvas.height = height;
               const ctx = canvas.getContext('2d');
+              if (outputType === 'image/jpeg') {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, width, height);
+              }
               ctx.drawImage(img, 0, 0, width, height);
-              resolve(canvas.toDataURL('image/png', 0.9));
+              resolve(canvas.toDataURL(outputType, quality));
             };
             img.src = e.target.result;
           };
@@ -968,8 +1002,9 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          return true;
         } catch (err) {
-          // Ignore quota errors
+          return false;
         }
       }
 
@@ -990,6 +1025,7 @@
           if (parsed && typeof parsed === 'object') {
             state.schoolName = typeof parsed.schoolName === 'string' ? parsed.schoolName : 'Oakridge Elementary';
             state.schoolLogo = parsed.schoolLogo || '';
+            state.cardBackground = typeof parsed.cardBackground === 'string' ? parsed.cardBackground : '';
             state.theme = parsed.theme || 'forest';
             if (state.theme === 'covenant' && state.schoolName === 'Covenant International School') {
               state.schoolName = 'Oakridge Elementary';
@@ -1014,6 +1050,10 @@
 
         const avatarTone = getAvatarTone(studentName);
         const initials = escapeHtml(getInitials(studentName));
+        const cardBackgroundClass = state.cardBackground ? 'has-card-background' : '';
+        const cardBackgroundStyle = state.cardBackground
+          ? `style="--card-background-image: url('${escapeHtml(state.cardBackground)}')"`
+          : '';
 
         const logoSmall = state.schoolLogo
           ? `<img src="${state.schoolLogo}" alt="School logo" class="w-8 h-8 rounded-lg bg-white object-contain p-0.5 shrink-0" />`
@@ -1052,7 +1092,7 @@
             : `<div class="w-16 h-16 rounded-2xl border ${avatarTone} font-editorial font-semibold text-xl flex items-center justify-center shrink-0">${initials}</div>`;
 
           return `
-            <article class="pass-card w-full bg-[#FCFBF8] border border-stonewarm rounded-2xl overflow-hidden flex flex-col h-full">
+            <article class="pass-card ${cardBackgroundClass} w-full bg-[#FCFBF8] border border-stonewarm rounded-2xl overflow-hidden flex flex-col h-full" ${cardBackgroundStyle}>
               <div class="theme-soft-bg border-b theme-border px-4 py-3 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   ${state.schoolLogo ? `<img src="${state.schoolLogo}" alt="Logo" class="w-7 h-7 rounded-lg bg-white object-contain p-0.5 border border-stonewarm shrink-0" />` : `<div class="w-7 h-7 rounded-lg theme-bg font-editorial font-bold text-xs flex items-center justify-center shrink-0">W</div>`}
@@ -1105,7 +1145,7 @@
             : `<div class="w-16 h-16 rounded-full border-2 ${avatarTone} ring-4 ring-white shadow-sm font-editorial font-bold text-xl flex items-center justify-center shrink-0">${initials}</div>`;
 
           return `
-            <article class="pass-card w-full bg-white border border-stonewarm rounded-2xl overflow-hidden flex flex-col h-full">
+            <article class="pass-card ${cardBackgroundClass} w-full bg-white border border-stonewarm rounded-2xl overflow-hidden flex flex-col h-full" ${cardBackgroundStyle}>
               <div class="theme-bg px-4 py-3.5 flex items-center justify-between gap-2.5">
                 <div class="flex items-center gap-2.5 min-w-0">
                   ${logoSmall}
@@ -1151,7 +1191,7 @@
             : `<div class="w-20 h-20 rounded-full border-4 border-white shadow-md ${avatarTone} font-editorial font-bold text-2xl flex items-center justify-center mx-auto">${initials}</div>`;
 
           return `
-            <article class="pass-card w-full max-w-[320px] mx-auto bg-white border border-stonewarm rounded-3xl overflow-hidden flex flex-col h-full">
+            <article class="pass-card ${cardBackgroundClass} w-full max-w-[320px] mx-auto bg-white border border-stonewarm rounded-3xl overflow-hidden flex flex-col h-full" ${cardBackgroundStyle}>
               <!-- Top Lanyard Slot Header -->
               <div class="theme-bg pt-3 pb-8 px-4 text-center relative">
                 <!-- Lanyard Punch Slot Graphic -->
@@ -1191,7 +1231,7 @@
           : `<div class="w-14 h-14 rounded-xl border border-ink/20 bg-white text-ink font-sans font-bold text-lg flex items-center justify-center shrink-0">${initials}</div>`;
 
         return `
-          <article class="pass-card w-full bg-white border-2 border-ink/85 rounded-xl overflow-hidden flex flex-col h-full">
+          <article class="pass-card ${cardBackgroundClass} w-full bg-white border-2 border-ink/85 rounded-xl overflow-hidden flex flex-col h-full" ${cardBackgroundStyle}>
             <!-- Subtle Top Accent Stripe -->
             <div class="h-2 theme-bg w-full"></div>
 
@@ -1353,6 +1393,18 @@
           schoolLogoPreview.classList.add('hidden');
           schoolLogoPlaceholder.classList.remove('hidden');
           removeSchoolLogoBtn.classList.add('hidden');
+        }
+      }
+
+      function updateCardBackgroundUI() {
+        if (state.cardBackground) {
+          cardBackgroundPreview.src = state.cardBackground;
+          cardBackgroundPreview.classList.remove('hidden');
+          removeCardBackgroundBtn.classList.remove('hidden');
+        } else {
+          cardBackgroundPreview.src = '';
+          cardBackgroundPreview.classList.add('hidden');
+          removeCardBackgroundBtn.classList.add('hidden');
         }
       }
 
@@ -1548,6 +1600,42 @@
           showToast('Could not load logo image', 'error');
         }
         schoolLogoInput.value = '';
+      });
+
+      cardBackgroundInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const previousBackground = state.cardBackground;
+        try {
+          state.cardBackground = await readImageFile(file, 1000, 'image/jpeg', 0.78);
+          if (!saveState()) {
+            state.cardBackground = previousBackground;
+            updateCardBackgroundUI();
+            showToast('Not enough browser storage for this background image', 'error');
+            return;
+          }
+          updateCardBackgroundUI();
+          renderLivePreview();
+          renderPasses();
+          showToast('Card background updated');
+        } catch {
+          showToast('Could not load background image', 'error');
+        }
+        cardBackgroundInput.value = '';
+      });
+
+      removeCardBackgroundBtn.addEventListener('click', () => {
+        const previousBackground = state.cardBackground;
+        state.cardBackground = '';
+        if (!saveState()) {
+          state.cardBackground = previousBackground;
+          showToast('Could not remove the background image', 'error');
+          return;
+        }
+        updateCardBackgroundUI();
+        renderLivePreview();
+        renderPasses();
       });
 
       removeSchoolLogoBtn.addEventListener('click', () => {
@@ -1819,6 +1907,7 @@
       loadState();
       schoolNameInput.value = state.schoolName;
       updateSchoolLogoUI();
+      updateCardBackgroundUI();
       applyDesign(state.design);
       applyTheme(state.theme);
       renderLivePreview();
