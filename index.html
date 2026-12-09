@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WelcomePass — School Pickup Passes</title>
+  <title id="app-title">WelcomePass — School Pickup Passes</title>
 
   <!-- Google Fonts: Fraunces (Display Serif) & Plus Jakarta Sans (Clean UI Sans) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -293,12 +293,12 @@
       <div class="max-w-2xl">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amberwarm/20 text-amber-950 text-xs font-semibold tracking-wide uppercase mb-3">
           <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
-          School Pickup Pass Studio
+          <span id="mode-eyebrow">School Pickup Pass Studio</span>
         </div>
-        <h1 class="font-editorial text-3xl sm:text-4xl font-semibold text-ink leading-[1.12] tracking-tight">
+        <h1 id="mode-heading" class="font-editorial text-3xl sm:text-4xl font-semibold text-ink leading-[1.12] tracking-tight">
           Every pickup, a little more special.
         </h1>
-        <p class="mt-2.5 text-sm sm:text-base text-ink/70 leading-relaxed">
+        <p id="mode-description" class="mt-2.5 text-sm sm:text-base text-ink/70 leading-relaxed">
           Pick a card design, preview it live as you type, and generate print-ready pickup passes for one student or an entire class.
         </p>
       </div>
@@ -313,7 +313,7 @@
           <svg class="w-4 h-4 text-forest" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
           </svg>
-          Load Sample Class (3 Cards)
+          <span id="sample-button-label">Load Sample Class (3 Cards)</span>
         </button>
       </div>
     </div>
@@ -411,19 +411,28 @@
 
         <!-- Form & Batch Import Card -->
         <div class="bg-white rounded-3xl border border-stonewarm shadow-sm p-5 sm:p-6">
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-paper border border-stonewarm mb-4" role="group" aria-label="Card maker mode">
+            <button type="button" id="mode-pickup" aria-pressed="true" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-white text-ink shadow-xs transition">
+              Pickup Passes
+            </button>
+            <button type="button" id="mode-id" aria-pressed="false" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-ink/60 hover:text-ink transition">
+              Student / Staff IDs
+            </button>
+          </div>
+
           <!-- Mode Tabs: Single Pass vs Batch CSV -->
           <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-paper border border-stonewarm mb-6">
             <button type="button" id="tab-single" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-white text-ink shadow-xs transition">
-              Single Pass
+              <span id="tab-single-label">Single Pass</span>
             </button>
             <button type="button" id="tab-batch" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-ink/60 hover:text-ink transition">
-              Batch CSV Import
+              <span id="tab-batch-label">Batch CSV Import</span>
             </button>
           </div>
 
           <!-- Global School Setup (Always visible in both tabs) -->
           <div class="bg-paper/80 rounded-2xl border border-stonewarm/90 p-4 mb-6">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-ink/55 mb-3">School Setup (applies to all passes)</p>
+            <p id="school-setup-heading" class="text-[11px] font-bold uppercase tracking-wider text-ink/55 mb-3">School Setup (applies to all passes)</p>
             <div class="space-y-3">
               <div>
                 <label for="school-name" class="block text-xs font-semibold text-ink/80 mb-1">
@@ -462,7 +471,7 @@
 
               <div>
                 <label class="block text-xs font-semibold text-ink/80 mb-1.5">
-                  Card background image <span class="font-normal text-ink/45">(Optional, applies to all passes)</span>
+                  Card background image <span id="background-help" class="font-normal text-ink/45">(Optional, applies to all cards)</span>
                 </label>
                 <div class="flex items-center gap-3">
                   <img id="card-background-preview" src="" alt="Card background preview" class="hidden w-12 h-12 rounded-xl border border-stonewarm object-cover shrink-0" />
@@ -485,14 +494,21 @@
           <div id="panel-single">
             <!-- Editing Banner (Hidden unless editing an existing card) -->
             <div id="editing-banner" class="hidden mb-4 px-3.5 py-2.5 rounded-xl bg-amberwarm/20 border border-amberwarm/40 flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-amber-950">Editing an existing pass</span>
+              <span id="editing-banner-label" class="text-xs font-semibold text-amber-950">Editing an existing pass</span>
               <button type="button" id="cancel-edit-btn" class="text-xs font-bold text-amber-950 underline underline-offset-2">Cancel edit</button>
             </div>
 
             <form id="student-form" class="space-y-4" novalidate>
+              <div id="id-person-type-field" class="hidden">
+                <label for="id-person-type" class="block text-xs font-semibold text-ink/80 mb-1">ID type</label>
+                <select id="id-person-type" class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition">
+                  <option value="student">Student ID</option>
+                  <option value="staff">Staff ID</option>
+                </select>
+              </div>
               <div>
                 <label for="student-name" class="block text-xs font-semibold text-ink/80 mb-1">
-                  Student name <span class="text-terracotta">*</span>
+                  <span id="name-field-label">Student name</span> <span class="text-terracotta">*</span>
                 </label>
                 <input
                   type="text"
@@ -506,7 +522,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label for="student-grade" class="block text-xs font-semibold text-ink/80 mb-1">
-                    Year / grade
+                    <span id="grade-field-label">Year / grade</span>
                   </label>
                   <input
                     type="text"
@@ -517,7 +533,7 @@
                 </div>
                 <div>
                   <label for="student-id" class="block text-xs font-semibold text-ink/80 mb-1">
-                    Student ID
+                    <span id="id-field-label">Student ID</span>
                   </label>
                   <input
                     type="text"
@@ -528,58 +544,60 @@
                 </div>
               </div>
 
-              <div>
-                <label for="parent-name" class="block text-xs font-semibold text-ink/80 mb-1">
-                  Parent / guardian name
-                </label>
-                <input
-                  type="text"
-                  id="parent-name"
-                  placeholder="e.g. Daniel Lin"
-                  class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition"
-                />
-              </div>
+              <div id="pickup-only-fields" class="space-y-4">
+                <div>
+                  <label for="parent-name" class="block text-xs font-semibold text-ink/80 mb-1">
+                    Parent / guardian name
+                  </label>
+                  <input
+                    type="text"
+                    id="parent-name"
+                    placeholder="e.g. Daniel Lin"
+                    class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition"
+                  />
+                </div>
 
-              <div>
-                <label for="pickup-person" class="block text-xs font-semibold text-ink/80 mb-1">
-                  Authorized pickup person
-                </label>
-                <input
-                  type="text"
-                  id="pickup-person"
-                  placeholder="e.g. Mei-Ling Lin"
-                  class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition"
-                />
-              </div>
+                <div>
+                  <label for="pickup-person" class="block text-xs font-semibold text-ink/80 mb-1">
+                    Authorized pickup person
+                  </label>
+                  <input
+                    type="text"
+                    id="pickup-person"
+                    placeholder="e.g. Mei-Ling Lin"
+                    class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition"
+                  />
+                </div>
 
-              <div>
-                <label for="pickup-relationship" class="block text-xs font-semibold text-ink/80 mb-1">
-                  Relationship
-                </label>
-                <input
-                  type="text"
-                  id="pickup-relationship"
-                  placeholder="e.g. Grandmother"
-                  class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition"
-                />
-                <!-- Quick-pick relationship chips -->
-                <div class="flex flex-wrap gap-1.5 mt-2">
-                  <button type="button" data-rel-chip="Mother" class="px-2.5 py-1 rounded-full bg-paper hover:bg-stonewarm/50 border border-stonewarm text-[11px] font-semibold text-ink/75 transition">Mother</button>
-                  <button type="button" data-rel-chip="Father" class="px-2.5 py-1 rounded-full bg-paper hover:bg-stonewarm/50 border border-stonewarm text-[11px] font-semibold text-ink/75 transition">Father</button>
-                  <button type="button" data-rel-chip="Grandparent" class="px-2.5 py-1 rounded-full bg-paper hover:bg-stonewarm/50 border border-stonewarm text-[11px] font-semibold text-ink/75 transition">Grandparent</button>
-                  <button type="button" data-rel-chip="Driver" class="px-2.5 py-1 rounded-full bg-paper hover:bg-stonewarm/50 border border-stonewarm text-[11px] font-semibold text-ink/75 transition">Driver</button>
-                  <button type="button" data-rel-chip="Guardian" class="px-2.5 py-1 rounded-full bg-paper hover:bg-stonewarm/50 border border-stonewarm text-[11px] font-semibold text-ink/75 transition">Guardian</button>
+                <div>
+                  <label for="pickup-relationship" class="block text-xs font-semibold text-ink/80 mb-1">
+                    Relationship
+                  </label>
+                  <input
+                    type="text"
+                    id="pickup-relationship"
+                    placeholder="e.g. Grandmother"
+                    class="w-full rounded-xl border border-stonewarm bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition"
+                  />
+                  <!-- Quick-pick relationship chips -->
+                  <div class="flex flex-wrap gap-1.5 mt-2">
+                    <button type="button" data-rel-chip="Mother" class="px-2.5 py-1 rounded-full bg-paper hover:bg-stonewarm/50 border border-stonewarm text-[11px] font-semibold text-ink/75 transition">Mother</button>
+                    <button type="button" data-rel-chip="Father" class="px-2.5 py-1 rounded-full bg-paper hover:bg-stonewarm/50 border border-stonewarm text-[11px] font-semibold text-ink/75 transition">Father</button>
+                    <button type="button" data-rel-chip="Grandparent" class="px-2.5 py-1 rounded-full bg-paper hover:bg-stonewarm/50 border border-stonewarm text-[11px] font-semibold text-ink/75 transition">Grandparent</button>
+                    <button type="button" data-rel-chip="Driver" class="px-2.5 py-1 rounded-full bg-paper hover:bg-stonewarm/50 border border-stonewarm text-[11px] font-semibold text-ink/75 transition">Driver</button>
+                    <button type="button" data-rel-chip="Guardian" class="px-2.5 py-1 rounded-full bg-paper hover:bg-stonewarm/50 border border-stonewarm text-[11px] font-semibold text-ink/75 transition">Guardian</button>
+                  </div>
                 </div>
               </div>
 
               <!-- Student Photo Upload -->
               <div>
                 <label class="block text-xs font-semibold text-ink/80 mb-1.5">
-                  Student photo <span class="font-normal text-ink/45">(Optional — auto monogram if blank)</span>
+                  <span id="photo-field-label">Student photo</span> <span class="font-normal text-ink/45">(Optional — auto monogram if blank)</span>
                 </label>
                 <div class="flex items-center gap-3">
                   <div class="w-12 h-12 rounded-full border border-stonewarm bg-paper flex items-center justify-center overflow-hidden shrink-0">
-                    <img id="student-photo-preview" src="" alt="Student preview" class="hidden w-full h-full object-cover" />
+                    <img id="student-photo-preview" src="" alt="Cardholder preview" class="hidden w-full h-full object-cover" />
                     <svg id="student-photo-placeholder" class="w-5 h-5 text-ink/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                     </svg>
@@ -632,7 +650,7 @@
           <!-- PANEL 2: Batch CSV & Photo Import -->
           <div id="panel-batch" class="hidden space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <p class="text-xs text-ink/65">Upload a CSV to generate passes for an entire class at once.</p>
+              <p id="csv-intro" class="text-xs text-ink/65">Upload a CSV to generate passes for an entire class at once.</p>
               <button
                 type="button"
                 id="download-csv-btn"
@@ -660,7 +678,7 @@
                 </svg>
               </div>
               <p class="text-sm font-semibold text-ink">Drop your CSV file here, or <span class="text-forest underline underline-offset-2">browse</span></p>
-              <p class="text-[11px] text-ink/55 mt-1.5 leading-relaxed">
+              <p id="csv-columns" class="text-[11px] text-ink/55 mt-1.5 leading-relaxed">
                 Columns: Student Name, Year / Grade, Student ID, Parent / Guardian, Pickup Person, Relationship
               </p>
               <p id="csv-status" class="hidden mt-3 text-xs font-semibold text-forest bg-emerald-950/[0.06] inline-block px-3 py-1 rounded-full"></p>
@@ -669,8 +687,8 @@
             <!-- Bulk Student Photos -->
             <div class="rounded-2xl border border-stonewarm bg-paper/50 p-4 flex flex-wrap items-center justify-between gap-3">
               <div class="min-w-0 flex-1">
-                <p class="text-xs font-semibold text-ink">Bulk student photos <span class="font-normal text-ink/45">(Optional)</span></p>
-                <p class="text-[11px] text-ink/55 mt-0.5">
+                <p id="bulk-photos-title" class="text-xs font-semibold text-ink">Bulk student photos <span class="font-normal text-ink/45">(Optional)</span></p>
+                <p id="bulk-photos-help" class="text-[11px] text-ink/55 mt-0.5">
                   Name files by Student ID or Student Name (e.g. <code class="bg-white px-1 py-0.5 rounded border border-stonewarm/70">OAK-204.jpg</code>)
                 </p>
               </div>
@@ -691,7 +709,7 @@
         <!-- Header & Actions -->
         <div class="no-print flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
-            <h2 class="font-editorial text-xl sm:text-2xl font-semibold text-ink">Your Pickup Passes</h2>
+            <h2 id="cards-heading" class="font-editorial text-xl sm:text-2xl font-semibold text-ink">Your Pickup Passes</h2>
             <span id="pass-count-badge" class="px-2.5 py-0.5 rounded-full bg-stonewarm/80 text-ink text-xs font-bold">
               0
             </span>
@@ -715,7 +733,7 @@
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
               </svg>
-              Print All Passes
+              <span id="print-button-label">Print All Passes</span>
             </button>
           </div>
         </div>
@@ -740,8 +758,8 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
             </svg>
           </div>
-          <h3 class="font-editorial text-lg font-semibold text-ink">No pickup passes yet</h3>
-          <p class="text-sm text-ink/60 mt-1.5 max-w-sm mx-auto">
+          <h3 id="empty-heading" class="font-editorial text-lg font-semibold text-ink">No pickup passes yet</h3>
+          <p id="empty-description" class="text-sm text-ink/60 mt-1.5 max-w-sm mx-auto">
             Fill out the form on the left and click <strong>Generate Card</strong>, or load a sample class to preview the designs.
           </p>
           <button
@@ -749,14 +767,14 @@
             id="empty-load-samples-btn"
             class="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-forest hover:bg-forest-dark text-white text-sm font-semibold shadow-xs transition"
           >
-            Load Sample Class (3 Cards)
+            <span id="empty-sample-button-label">Load Sample Class (3 Cards)</span>
           </button>
         </div>
 
         <!-- No Search Results State -->
         <div id="no-results-state" class="hidden no-print bg-white/70 rounded-3xl border border-stonewarm p-10 text-center">
-          <p class="font-editorial text-base font-semibold text-ink">No matching passes found</p>
-          <p class="text-sm text-ink/55 mt-1">Try a different student name, ID, or pickup person.</p>
+          <p id="no-results-heading" class="font-editorial text-base font-semibold text-ink">No matching passes found</p>
+          <p id="no-results-description" class="text-sm text-ink/55 mt-1">Try a different student name, ID, or pickup person.</p>
         </div>
 
         <!-- Passes Grid -->
@@ -769,7 +787,7 @@
   <!-- Footer -->
   <footer class="no-print border-t border-stonewarm/80 bg-white/50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center">
-      <p class="text-xs sm:text-sm text-ink/55">
+      <p id="footer-copy" class="text-xs sm:text-sm text-ink/55">
         WelcomePass — 100% client-side school pickup cards. Print, cut, and share securely.
       </p>
     </div>
@@ -778,8 +796,8 @@
   <!-- Custom Confirmation Modal (No native confirm/alert) -->
   <div id="confirm-modal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs">
     <div class="bg-white rounded-3xl border border-stonewarm shadow-xl max-w-sm w-full p-6">
-      <h3 class="font-editorial text-lg font-semibold text-ink">Clear all pickup passes?</h3>
-      <p class="text-sm text-ink/65 mt-2 leading-relaxed">
+      <h3 id="clear-modal-heading" class="font-editorial text-lg font-semibold text-ink">Clear all pickup passes?</h3>
+      <p id="clear-modal-description" class="text-sm text-ink/65 mt-2 leading-relaxed">
         This removes all generated passes from this device. Your school name, logo, and selected design stay saved.
       </p>
       <div class="mt-6 flex items-center justify-end gap-2.5">
@@ -847,6 +865,12 @@
         }
       ];
 
+      const STAFF_SAMPLE_POOL = [
+        { studentName: 'Jordan Lee', grade: 'School Counselor', studentId: 'STAFF-012' },
+        { studentName: 'Morgan Patel', grade: 'Grade 4 Teacher', studentId: 'STAFF-027' },
+        { studentName: 'Taylor Brooks', grade: 'Library Assistant', studentId: 'STAFF-034' }
+      ];
+
       // Application State
       let state = {
         schoolName: 'Oakridge Elementary',
@@ -854,13 +878,51 @@
         cardBackground: '',
         theme: 'forest',
         design: 'editorial', // 'editorial' | 'modern' | 'lanyard' | 'minimal'
-        passes: []
+        mode: 'pickup',
+        idPersonType: 'student',
+        passes: [],
+        idCards: []
       };
 
       let pendingStudentPhoto = '';
-      let editingPassId = null;
+      let editingCardId = null;
 
       // DOM Elements
+      const modePickupBtn = document.getElementById('mode-pickup');
+      const modeIdBtn = document.getElementById('mode-id');
+      const modeEyebrow = document.getElementById('mode-eyebrow');
+      const modeHeading = document.getElementById('mode-heading');
+      const modeDescription = document.getElementById('mode-description');
+      const modeTextElements = {
+        schoolSetupHeading: document.getElementById('school-setup-heading'),
+        backgroundHelp: document.getElementById('background-help'),
+        tabSingleLabel: document.getElementById('tab-single-label'),
+        tabBatchLabel: document.getElementById('tab-batch-label'),
+        editingBannerLabel: document.getElementById('editing-banner-label'),
+        nameFieldLabel: document.getElementById('name-field-label'),
+        gradeFieldLabel: document.getElementById('grade-field-label'),
+        idFieldLabel: document.getElementById('id-field-label'),
+        photoFieldLabel: document.getElementById('photo-field-label'),
+        csvIntro: document.getElementById('csv-intro'),
+        csvColumns: document.getElementById('csv-columns'),
+        bulkPhotosTitle: document.getElementById('bulk-photos-title'),
+        bulkPhotosHelp: document.getElementById('bulk-photos-help'),
+        cardsHeading: document.getElementById('cards-heading'),
+        printButtonLabel: document.getElementById('print-button-label'),
+        emptyHeading: document.getElementById('empty-heading'),
+        emptyDescription: document.getElementById('empty-description'),
+        noResultsHeading: document.getElementById('no-results-heading'),
+        noResultsDescription: document.getElementById('no-results-description'),
+        sampleButtonLabel: document.getElementById('sample-button-label'),
+        emptySampleButtonLabel: document.getElementById('empty-sample-button-label'),
+        footerCopy: document.getElementById('footer-copy'),
+        clearModalHeading: document.getElementById('clear-modal-heading'),
+        clearModalDescription: document.getElementById('clear-modal-description')
+      };
+      const idPersonTypeField = document.getElementById('id-person-type-field');
+      const idPersonTypeInput = document.getElementById('id-person-type');
+      const pickupOnlyFields = document.getElementById('pickup-only-fields');
+      const studentGradeInput = document.getElementById('student-grade');
       const schoolNameInput = document.getElementById('school-name');
       const schoolLogoInput = document.getElementById('school-logo-input');
       const schoolLogoPreview = document.getElementById('school-logo-preview');
@@ -877,7 +939,6 @@
 
       const studentForm = document.getElementById('student-form');
       const studentNameInput = document.getElementById('student-name');
-      const studentGradeInput = document.getElementById('student-grade');
       const studentIdInput = document.getElementById('student-id');
       const parentNameInput = document.getElementById('parent-name');
       const pickupPersonInput = document.getElementById('pickup-person');
@@ -1041,21 +1102,126 @@
             }
             state.design = parsed.design || 'editorial';
             state.passes = Array.isArray(parsed.passes) ? parsed.passes : [];
+            state.mode = parsed.mode === 'id' ? 'id' : 'pickup';
+            state.idPersonType = parsed.idPersonType === 'staff' ? 'staff' : 'student';
+            state.idCards = Array.isArray(parsed.idCards) ? parsed.idCards : [];
           }
         } catch (err) {
           // Keep defaults
         }
       }
 
+      function getActiveCards() {
+        return state.mode === 'id' ? state.idCards : state.passes;
+      }
+
+      function setActiveCards(cards) {
+        if (state.mode === 'id') {
+          state.idCards = cards;
+        } else {
+          state.passes = cards;
+        }
+      }
+
+      function updateMakerModeUI() {
+        const isIdMode = state.mode === 'id';
+        document.body.setAttribute('data-card-mode', state.mode);
+        document.title = isIdMode ? 'WelcomePass — Student & Staff ID Cards' : 'WelcomePass — School Pickup Passes';
+
+        modePickupBtn.setAttribute('aria-pressed', String(!isIdMode));
+        modePickupBtn.className = `py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition ${isIdMode ? 'text-ink/60 hover:text-ink' : 'bg-white text-ink shadow-xs'}`;
+        modeIdBtn.setAttribute('aria-pressed', String(isIdMode));
+        modeIdBtn.className = `py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition ${isIdMode ? 'bg-white text-ink shadow-xs' : 'text-ink/60 hover:text-ink'}`;
+
+        modeEyebrow.textContent = isIdMode ? 'School ID Card Studio' : 'School Pickup Pass Studio';
+        modeHeading.textContent = isIdMode ? 'A clear identity, at a glance.' : 'Every pickup, a little more special.';
+        modeDescription.textContent = isIdMode
+          ? 'Create student and staff ID cards one at a time or in batches, with photos, school details, and print-ready layouts.'
+          : 'Pick a card design, preview it live as you type, and generate print-ready pickup passes for one student or an entire class.';
+        modeTextElements.schoolSetupHeading.textContent = isIdMode
+          ? 'School Setup (applies to all ID cards)'
+          : 'School Setup (applies to all passes)';
+        modeTextElements.backgroundHelp.textContent = isIdMode
+          ? '(Optional, applies to all ID cards)'
+          : '(Optional, applies to all cards)';
+        modeTextElements.tabSingleLabel.textContent = isIdMode ? 'Single ID Card' : 'Single Pass';
+        modeTextElements.tabBatchLabel.textContent = isIdMode ? 'Batch CSV Import' : 'Batch CSV Import';
+        modeTextElements.editingBannerLabel.textContent = isIdMode ? 'Editing an existing ID card' : 'Editing an existing pass';
+        modeTextElements.nameFieldLabel.textContent = isIdMode ? 'Cardholder name' : 'Student name';
+        modeTextElements.gradeFieldLabel.textContent = isIdMode
+          ? (idPersonTypeInput.value === 'staff' ? 'Role / department' : 'Year / grade')
+          : 'Year / grade';
+        modeTextElements.idFieldLabel.textContent = isIdMode ? 'ID number' : 'Student ID';
+        modeTextElements.photoFieldLabel.textContent = isIdMode ? 'Cardholder photo' : 'Student photo';
+        modeTextElements.csvIntro.textContent = isIdMode
+          ? 'Upload a CSV to generate student or staff ID cards in batches.'
+          : 'Upload a CSV to generate passes for an entire class at once.';
+        modeTextElements.csvColumns.textContent = isIdMode
+          ? 'Columns: Name, Grade / Role, ID Number, ID Type (Student or Staff)'
+          : 'Columns: Student Name, Year / Grade, Student ID, Parent / Guardian, Pickup Person, Relationship';
+        modeTextElements.bulkPhotosTitle.textContent = isIdMode ? 'Bulk cardholder photos (Optional)' : 'Bulk student photos (Optional)';
+        modeTextElements.bulkPhotosHelp.textContent = isIdMode
+          ? 'Name files by ID Number or cardholder name (e.g. OAK-204.jpg)'
+          : 'Name files by Student ID or Student Name (e.g. OAK-204.jpg)';
+        modeTextElements.cardsHeading.textContent = isIdMode ? 'Your ID Cards' : 'Your Pickup Passes';
+        modeTextElements.printButtonLabel.textContent = isIdMode ? 'Print All ID Cards' : 'Print All Passes';
+        modeTextElements.emptyHeading.textContent = isIdMode ? 'No ID cards yet' : 'No pickup passes yet';
+        modeTextElements.emptyDescription.textContent = isIdMode
+          ? 'Fill out the form and click Generate Card, or load sample IDs to preview the designs.'
+          : 'Fill out the form on the left and click Generate Card, or load a sample class to preview the designs.';
+        modeTextElements.noResultsHeading.textContent = isIdMode ? 'No matching ID cards found' : 'No matching passes found';
+        modeTextElements.noResultsDescription.textContent = isIdMode
+          ? 'Try a different name, ID number, grade, or role.'
+          : 'Try a different student name, ID, grade, or pickup person.';
+        modeTextElements.footerCopy.textContent = isIdMode
+          ? 'WelcomePass — 100% client-side school ID cards. Print, cut, and share securely.'
+          : 'WelcomePass — 100% client-side school pickup cards. Print, cut, and share securely.';
+        modeTextElements.clearModalHeading.textContent = isIdMode ? 'Clear all ID cards?' : 'Clear all pickup passes?';
+        modeTextElements.clearModalDescription.textContent = isIdMode
+          ? 'This removes all generated ID cards from this device. Your school name, logo, and selected design stay saved.'
+          : 'This removes all generated passes from this device. Your school name, logo, and selected design stay saved.';
+        modeTextElements.sampleButtonLabel.textContent = isIdMode ? 'Load Sample ID Cards (3)' : 'Load Sample Class (3 Cards)';
+        modeTextElements.emptySampleButtonLabel.textContent = isIdMode ? 'Load Sample ID Cards (3)' : 'Load Sample Class (3 Cards)';
+        if (!editingCardId) {
+          generateBtnLabel.textContent = isIdMode ? 'Generate ID Card' : 'Generate Card';
+        }
+        idPersonTypeField.classList.toggle('hidden', !isIdMode);
+        pickupOnlyFields.classList.toggle('hidden', isIdMode);
+        studentNameInput.placeholder = isIdMode ? 'e.g. Alex Morgan' : 'e.g. Maya Lin';
+        searchInput.placeholder = isIdMode
+          ? 'Search by cardholder name, ID, grade, or role...'
+          : 'Search by student name, ID, grade, or pickup person...';
+        studentGradeInput.placeholder = isIdMode
+          ? (idPersonTypeInput.value === 'staff' ? 'e.g. School Counselor' : 'e.g. Grade 2 — Room B')
+          : 'e.g. Grade 2 — Room B';
+        studentIdInput.placeholder = isIdMode
+          ? (idPersonTypeInput.value === 'staff' ? 'e.g. STAFF-012' : 'e.g. STU-204')
+          : 'e.g. OAK-204';
+        document.getElementById('student-photo-preview').alt = isIdMode ? 'Cardholder preview' : 'Student preview';
+      }
+
+      function setMakerMode(mode) {
+        if (mode === state.mode) return;
+        state.mode = mode;
+        updateMakerModeUI();
+        setActiveTab('single');
+        searchInput.value = '';
+        csvStatus.classList.add('hidden');
+        resetForm();
+        saveState();
+        renderPasses();
+      }
+
       // Build Card HTML for all 5 Distinct Templates
       function buildCardMarkup(pass, isPreview = false) {
         const schoolDisplay = state.schoolName.trim() || 'Oakridge Elementary';
-        const studentName = pass.studentName.trim() || 'Student Name';
-        const grade = pass.grade.trim();
-        const studentId = pass.studentId.trim();
-        const parentName = pass.parentName.trim() || '—';
-        const pickupPerson = pass.pickupPerson.trim() || '—';
-        const relationship = pass.relationship.trim() || '—';
+        const studentName = String(pass.studentName || '').trim() || 'Student Name';
+        const grade = String(pass.grade || '').trim();
+        const studentId = String(pass.studentId || '').trim();
+        const personType = pass.personType === 'staff' ? 'staff' : 'student';
+        const parentName = String(pass.parentName || '').trim() || '—';
+        const pickupPerson = String(pass.pickupPerson || '').trim() || '—';
+        const relationship = String(pass.relationship || '').trim() || '—';
 
         const avatarTone = getAvatarTone(studentName);
         const initials = escapeHtml(getInitials(studentName));
@@ -1093,6 +1259,105 @@
               </button>
             </div>
           `;
+
+        if (state.mode === 'id') {
+          const typeLabel = personType === 'staff' ? 'Staff ID' : 'Student ID';
+          const roleLabel = personType === 'staff' ? 'Role / department' : 'Year / grade';
+          const idPhoto = pass.photo
+            ? `<img src="${pass.photo}" alt="${escapeHtml(studentName)}" class="w-16 h-16 rounded-2xl object-cover border border-stonewarm shrink-0" />`
+            : `<div class="w-16 h-16 rounded-2xl border ${avatarTone} font-editorial font-semibold text-xl flex items-center justify-center shrink-0">${initials}</div>`;
+          const photoFocus = state.design === 'photo';
+          const minimal = state.design === 'minimal';
+          const headerClass = state.design === 'modern' || photoFocus
+            ? 'theme-bg text-white'
+            : 'theme-soft-bg theme-text border-b theme-border';
+          const headerLogo = state.design === 'modern' || photoFocus ? logoSmall : logoMinimal;
+          const portraitPhoto = pass.photo
+            ? `<img src="${pass.photo}" alt="${escapeHtml(studentName)}" class="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md mx-auto" />`
+            : `<div class="w-16 h-16 rounded-full border-4 border-white shadow-md ${avatarTone} font-editorial font-bold text-xl flex items-center justify-center mx-auto">${initials}</div>`;
+
+          if (state.design === 'lanyard') {
+            return `
+              <article class="pass-card ${cardBackgroundClass} w-full max-w-[320px] mx-auto bg-white border border-stonewarm rounded-3xl overflow-hidden flex flex-col h-full" ${cardBackgroundStyle}>
+                <div class="theme-bg pt-3 pb-6 px-4 text-center">
+                  <div class="w-12 h-2.5 rounded-full bg-paper/90 mx-auto mb-3 shadow-inner"></div>
+                  <div class="inline-flex items-center justify-center gap-1.5 max-w-full">
+                    ${state.schoolLogo ? `<img src="${state.schoolLogo}" alt="Logo" class="w-5 h-5 rounded bg-white object-contain p-0.5 shrink-0" />` : ''}
+                    <p class="font-sans font-bold text-xs text-white uppercase tracking-wider truncate">${escapeHtml(schoolDisplay)}</p>
+                  </div>
+                </div>
+                <div class="px-4 pt-3 text-center flex-1 flex flex-col">
+                  ${portraitPhoto}
+                  <p class="text-[9px] font-bold uppercase tracking-[0.16em] theme-text mt-2">${typeLabel}</p>
+                  <h3 class="font-editorial text-xl font-bold text-ink mt-1 leading-tight">${escapeHtml(studentName)}</h3>
+                  <p class="text-xs font-semibold text-ink/60 mt-1">${escapeHtml(grade || roleLabel)}</p>
+                  <div class="mt-3 mb-3 theme-soft-bg border theme-border rounded-2xl p-2.5">
+                    <p class="text-[9px] font-bold uppercase tracking-wider theme-text">Identification number</p>
+                    <p class="text-sm font-bold text-ink mt-0.5">${escapeHtml(studentId || 'Not assigned')}</p>
+                  </div>
+                </div>
+                ${actionsBar}
+              </article>
+            `;
+          }
+
+          if (minimal) {
+            return `
+              <article class="pass-card ${cardBackgroundClass} w-full bg-white border-2 border-ink/85 rounded-xl overflow-hidden flex flex-col h-full" ${cardBackgroundStyle}>
+                <div class="h-2 theme-bg w-full"></div>
+                <div class="p-4 flex-1 flex flex-col gap-3">
+                  <div class="flex items-center justify-between gap-2 pb-2 border-b border-ink/15">
+                    <div class="flex items-center gap-2 min-w-0">
+                      ${logoMinimal}
+                      <p class="font-sans font-bold text-xs uppercase tracking-wider text-ink truncate">${escapeHtml(schoolDisplay)}</p>
+                    </div>
+                    <span class="text-[9px] font-bold uppercase tracking-widest text-ink/60 shrink-0">${typeLabel}</span>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    ${idPhoto}
+                    <div class="min-w-0 flex-1">
+                      <h3 class="font-sans text-lg font-extrabold text-ink leading-tight break-words">${escapeHtml(studentName)}</h3>
+                      <p class="text-xs font-medium text-ink/75 mt-1">${escapeHtml(grade || roleLabel)}</p>
+                    </div>
+                  </div>
+                  <div class="pt-2 border-t border-dashed border-ink/25 flex items-center justify-between gap-2 text-xs">
+                    <span class="font-bold uppercase tracking-wider text-ink/55">ID Number</span>
+                    <span class="font-extrabold text-ink truncate">${escapeHtml(studentId || 'Not assigned')}</span>
+                  </div>
+                </div>
+                ${actionsBar}
+              </article>
+            `;
+          }
+
+          return `
+            <article class="pass-card ${cardBackgroundClass} w-full bg-white border border-stonewarm rounded-2xl overflow-hidden flex flex-col h-full" ${cardBackgroundStyle}>
+              <div class="${headerClass} px-3 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${headerLogo}
+                  <div class="min-w-0">
+                    <p class="text-[9px] font-bold uppercase tracking-wider ${photoFocus || state.design === 'modern' ? 'text-white/75' : 'opacity-70'} leading-none">${typeLabel}</p>
+                    <p class="font-sans font-bold text-xs truncate mt-1">${escapeHtml(schoolDisplay)}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="p-3.5 flex-1 flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                  ${photoFocus ? portraitPhoto : idPhoto}
+                  <div class="min-w-0 flex-1">
+                    <h3 class="font-editorial text-lg font-bold text-ink leading-tight break-words">${escapeHtml(studentName)}</h3>
+                    <p class="text-[11px] font-medium text-ink/65 mt-1">${escapeHtml(grade || roleLabel)}</p>
+                  </div>
+                </div>
+                <div class="theme-soft-bg border theme-border rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                  <span class="text-[9px] font-bold uppercase tracking-wider theme-text">ID Number</span>
+                  <span class="text-xs font-bold text-ink truncate">${escapeHtml(studentId || 'Not assigned')}</span>
+                </div>
+              </div>
+              ${actionsBar}
+            </article>
+          `;
+        }
 
         // TEMPLATE 1: WARM EDITORIAL
         if (state.design === 'editorial') {
@@ -1323,11 +1588,14 @@
 
       // Render Live Preview from current form inputs
       function renderLivePreview() {
+        const isIdMode = state.mode === 'id';
+        const isStaff = idPersonTypeInput.value === 'staff';
         const draftPass = {
           id: 'preview',
-          studentName: studentNameInput.value.trim() || 'Maya Lin',
-          grade: studentGradeInput.value.trim() || 'Grade 2 — Room B',
-          studentId: studentIdInput.value.trim() || 'OAK-204',
+          studentName: studentNameInput.value.trim() || (isIdMode && isStaff ? 'Jordan Lee' : 'Maya Lin'),
+          grade: studentGradeInput.value.trim() || (isIdMode && isStaff ? 'School Counselor' : 'Grade 2 — Room B'),
+          studentId: studentIdInput.value.trim() || (isIdMode && isStaff ? 'STAFF-012' : 'OAK-204'),
+          personType: isIdMode ? idPersonTypeInput.value : 'student',
           parentName: parentNameInput.value.trim() || 'Daniel Lin',
           pickupPerson: pickupPersonInput.value.trim() || 'Mei-Ling Lin',
           relationship: pickupRelInput.value.trim() || 'Grandparent',
@@ -1339,7 +1607,8 @@
       // Render Generated Passes Grid
       function renderPasses() {
         const query = searchInput.value.trim().toLowerCase();
-        const total = state.passes.length;
+        const cards = getActiveCards();
+        const total = cards.length;
 
         passCountBadge.textContent = String(total);
         printBtn.disabled = total === 0;
@@ -1354,13 +1623,14 @@
 
         emptyState.classList.add('hidden');
 
-        const filtered = state.passes.filter((p) => {
+        const filtered = cards.filter((p) => {
           if (!query) return true;
           return (
             (p.studentName || '').toLowerCase().includes(query) ||
             (p.studentId || '').toLowerCase().includes(query) ||
             (p.pickupPerson || '').toLowerCase().includes(query) ||
-            (p.grade || '').toLowerCase().includes(query)
+            (p.grade || '').toLowerCase().includes(query) ||
+            (state.mode === 'id' && (p.personType || 'student').toLowerCase().includes(query))
           );
         });
 
@@ -1471,10 +1741,11 @@
 
       function resetForm() {
         studentForm.reset();
+        idPersonTypeInput.value = state.idPersonType;
         pendingStudentPhoto = '';
-        editingPassId = null;
+        editingCardId = null;
         editingBanner.classList.add('hidden');
-        generateBtnLabel.textContent = 'Generate Card';
+        generateBtnLabel.textContent = state.mode === 'id' ? 'Generate ID Card' : 'Generate Card';
         updateStudentPhotoUI();
         renderLivePreview();
       }
@@ -1504,15 +1775,28 @@
           state.schoolName = 'Oakridge Elementary';
           schoolNameInput.value = state.schoolName;
         }
-        const threeSamples = SAMPLE_POOL.slice(0, 3).map((s, idx) => ({
-          id: 'pass_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
-          ...s,
+        const isIdMode = state.mode === 'id';
+        const samples = isIdMode && idPersonTypeInput.value === 'staff'
+          ? STAFF_SAMPLE_POOL
+          : SAMPLE_POOL.slice(0, 3);
+        const threeSamples = samples.map((sample, idx) => ({
+          id: (isIdMode ? 'idcard_' : 'pass_') + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+          studentName: sample.studentName,
+          grade: sample.grade,
+          studentId: sample.studentId,
+          ...(isIdMode ? { personType: idPersonTypeInput.value } : {
+            parentName: sample.parentName,
+            pickupPerson: sample.pickupPerson,
+            relationship: sample.relationship
+          }),
           photo: ''
         }));
-        state.passes = [...threeSamples, ...state.passes];
+        setActiveCards([...threeSamples, ...getActiveCards()]);
         saveState();
         renderPasses();
-        showToast('Loaded 3 sample class passes');
+        showToast(isIdMode
+          ? `Loaded 3 sample ${idPersonTypeInput.value} ID cards`
+          : 'Loaded 3 sample class passes');
       }
 
       // Robust CSV Parser
@@ -1577,32 +1861,44 @@
           const firstRowLower = rows[0].map((c) => c.toLowerCase());
           const hasHeader = firstRowLower.some((c) => c.includes('student') || c.includes('pickup') || c.includes('name'));
           const dataRows = hasHeader ? rows.slice(1) : rows;
+          const isIdMode = state.mode === 'id';
 
           let addedCount = 0;
           dataRows.forEach((cols) => {
             const studentName = (cols[0] || '').trim();
             if (!studentName) return;
-            state.passes.unshift({
-              id: 'pass_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            const card = {
+              id: (isIdMode ? 'idcard_' : 'pass_') + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
               studentName,
               grade: (cols[1] || '').trim(),
               studentId: (cols[2] || '').trim(),
-              parentName: (cols[3] || '').trim(),
-              pickupPerson: (cols[4] || '').trim(),
-              relationship: (cols[5] || '').trim(),
               photo: ''
-            });
+            };
+            if (isIdMode) {
+              const typeValue = (cols[3] || '').trim().toLowerCase();
+              card.personType = typeValue.startsWith('staff')
+                ? 'staff'
+                : typeValue.startsWith('student')
+                  ? 'student'
+                  : idPersonTypeInput.value;
+            } else {
+              card.parentName = (cols[3] || '').trim();
+              card.pickupPerson = (cols[4] || '').trim();
+              card.relationship = (cols[5] || '').trim();
+            }
+            getActiveCards().unshift(card);
             addedCount++;
           });
 
           if (addedCount > 0) {
             saveState();
             renderPasses();
-            csvStatus.textContent = `Imported ${addedCount} pass${addedCount === 1 ? '' : 'es'} from ${file.name}`;
+            const cardLabel = isIdMode ? 'ID card' : 'pass';
+            csvStatus.textContent = `Imported ${addedCount} ${cardLabel}${addedCount === 1 ? '' : 'es'} from ${file.name}`;
             csvStatus.classList.remove('hidden');
-            showToast(`Imported ${addedCount} pickup pass${addedCount === 1 ? '' : 'es'}`);
+            showToast(`Imported ${addedCount} ${isIdMode ? 'ID card' : 'pickup pass'}${addedCount === 1 ? '' : 'es'}`);
           } else {
-            showToast('No valid student rows found in CSV.', 'error');
+            showToast(`No valid ${isIdMode ? 'cardholder' : 'student'} rows found in CSV.`, 'error');
           }
         };
         reader.readAsText(file);
@@ -1615,6 +1911,15 @@
       // Tabs
       tabSingle.addEventListener('click', () => setActiveTab('single'));
       tabBatch.addEventListener('click', () => setActiveTab('batch'));
+      modePickupBtn.addEventListener('click', () => setMakerMode('pickup'));
+      modeIdBtn.addEventListener('click', () => setMakerMode('id'));
+
+      idPersonTypeInput.addEventListener('change', () => {
+        state.idPersonType = idPersonTypeInput.value;
+        updateMakerModeUI();
+        saveState();
+        renderLivePreview();
+      });
 
       // Design & Theme Selectors
       designButtons.forEach((btn) => {
@@ -1732,7 +2037,7 @@
         const name = studentNameInput.value.trim();
         if (!name) {
           studentNameInput.focus();
-          showToast('Please enter the student name.', 'error');
+          showToast(`Please enter the ${state.mode === 'id' ? 'cardholder' : 'student'} name.`, 'error');
           return;
         }
 
@@ -1740,26 +2045,32 @@
           studentName: name,
           grade: studentGradeInput.value.trim(),
           studentId: studentIdInput.value.trim(),
-          parentName: parentNameInput.value.trim(),
-          pickupPerson: pickupPersonInput.value.trim(),
-          relationship: pickupRelInput.value.trim(),
+          ...(state.mode === 'id' ? { personType: idPersonTypeInput.value } : {
+            parentName: parentNameInput.value.trim(),
+            pickupPerson: pickupPersonInput.value.trim(),
+            relationship: pickupRelInput.value.trim()
+          }),
           photo: pendingStudentPhoto
         };
+        const cards = getActiveCards();
+        const isIdMode = state.mode === 'id';
+        const cardLabel = isIdMode ? 'ID card' : 'pass';
 
-        if (editingPassId) {
-          const idx = state.passes.findIndex((p) => p.id === editingPassId);
+        if (editingCardId) {
+          const idx = cards.findIndex((p) => p.id === editingCardId);
           if (idx !== -1) {
-            state.passes[idx] = { id: editingPassId, ...passData };
-            showToast(`Updated pass for ${name}`);
+            cards[idx] = { id: editingCardId, ...passData };
+            showToast(`Updated ${cardLabel} for ${name}`);
           }
         } else {
-          state.passes.unshift({
-            id: 'pass_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          cards.unshift({
+            id: (isIdMode ? 'idcard_' : 'pass_') + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             ...passData
           });
-          showToast(`Generated pass for ${name}`);
+          showToast(`Generated ${cardLabel} for ${name}`);
         }
 
+        if (isIdMode) state.idPersonType = idPersonTypeInput.value;
         saveState();
         renderPasses();
         resetForm();
@@ -1767,15 +2078,25 @@
 
       // Fill Random Sample into Form
       fillRandomBtn.addEventListener('click', () => {
-        const sample = SAMPLE_POOL[Math.floor(Math.random() * SAMPLE_POOL.length)];
+        const isIdMode = state.mode === 'id';
+        const samples = isIdMode && idPersonTypeInput.value === 'staff'
+          ? STAFF_SAMPLE_POOL
+          : SAMPLE_POOL;
+        const sample = samples[Math.floor(Math.random() * samples.length)];
         studentNameInput.value = sample.studentName;
         studentGradeInput.value = sample.grade;
         studentIdInput.value = sample.studentId;
-        parentNameInput.value = sample.parentName;
-        pickupPersonInput.value = sample.pickupPerson;
-        pickupRelInput.value = sample.relationship;
+        if (isIdMode) {
+          state.idPersonType = idPersonTypeInput.value;
+        } else {
+          parentNameInput.value = sample.parentName;
+          pickupPersonInput.value = sample.pickupPerson;
+          pickupRelInput.value = sample.relationship;
+        }
         renderLivePreview();
-        showToast('Filled form with sample student');
+        showToast(isIdMode
+          ? `Filled form with sample ${idPersonTypeInput.value}`
+          : 'Filled form with sample student');
       });
 
       clearFormBtn.addEventListener('click', resetForm);
@@ -1791,38 +2112,46 @@
         if (!btn) return;
         const action = btn.getAttribute('data-action');
         const id = btn.getAttribute('data-id');
-        const pass = state.passes.find((p) => p.id === id);
-        if (!pass) return;
+        const cards = getActiveCards();
+        const card = cards.find((item) => item.id === id);
+        if (!card) return;
+        const cardLabel = state.mode === 'id' ? 'ID card' : 'pass';
 
         if (action === 'delete') {
-          state.passes = state.passes.filter((p) => p.id !== id);
-          if (editingPassId === id) resetForm();
+          setActiveCards(cards.filter((item) => item.id !== id));
+          if (editingCardId === id) resetForm();
           saveState();
           renderPasses();
-          showToast(`Removed pass for ${pass.studentName}`);
+          showToast(`Removed ${cardLabel} for ${card.studentName}`);
         } else if (action === 'duplicate') {
           const copy = {
-            ...pass,
-            id: 'pass_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)
+            ...card,
+            id: (state.mode === 'id' ? 'idcard_' : 'pass_') + Date.now() + '_' + Math.random().toString(36).slice(2, 7)
           };
-          const idx = state.passes.findIndex((p) => p.id === id);
-          state.passes.splice(idx + 1, 0, copy);
+          const idx = cards.findIndex((item) => item.id === id);
+          cards.splice(idx + 1, 0, copy);
           saveState();
           renderPasses();
-          showToast(`Duplicated pass for ${pass.studentName}`);
+          showToast(`Duplicated ${cardLabel} for ${card.studentName}`);
         } else if (action === 'edit') {
           setActiveTab('single');
-          editingPassId = pass.id;
-          studentNameInput.value = pass.studentName || '';
-          studentGradeInput.value = pass.grade || '';
-          studentIdInput.value = pass.studentId || '';
-          parentNameInput.value = pass.parentName || '';
-          pickupPersonInput.value = pass.pickupPerson || '';
-          pickupRelInput.value = pass.relationship || '';
-          pendingStudentPhoto = pass.photo || '';
+          editingCardId = card.id;
+          if (state.mode === 'id') {
+            idPersonTypeInput.value = card.personType === 'staff' ? 'staff' : 'student';
+            state.idPersonType = idPersonTypeInput.value;
+            updateMakerModeUI();
+          }
+          studentNameInput.value = card.studentName || '';
+          studentGradeInput.value = card.grade || '';
+          studentIdInput.value = card.studentId || '';
+          parentNameInput.value = card.parentName || '';
+          pickupPersonInput.value = card.pickupPerson || '';
+          pickupRelInput.value = card.relationship || '';
+          pendingStudentPhoto = card.photo || '';
           updateStudentPhotoUI();
           editingBanner.classList.remove('hidden');
           generateBtnLabel.textContent = 'Save Changes';
+          modeTextElements.editingBannerLabel.textContent = state.mode === 'id' ? 'Editing an existing ID card' : 'Editing an existing pass';
           renderLivePreview();
           studentNameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
           studentNameInput.focus();
@@ -1841,22 +2170,29 @@
 
       // CSV Template Download
       downloadCsvBtn.addEventListener('click', () => {
-        const csvContent = [
-          'Student Name,Year / Grade,Student ID,Parent / Guardian,Pickup Person,Relationship',
-          '"Maya Lin","Grade 2 — Room B","OAK-204","Daniel Lin","Mei-Ling Lin","Grandparent"',
-          '"Leo Alvarez","Grade 1 — Room A","OAK-118","Sofia Alvarez","Carlos Alvarez","Father"'
-        ].join('\n');
+        const isIdMode = state.mode === 'id';
+        const csvContent = isIdMode
+          ? [
+            'Name,Grade / Role,ID Number,ID Type',
+            '"Maya Lin","Grade 2 — Room B","OAK-204","Student"',
+            '"Jordan Lee","School Counselor","STAFF-012","Staff"'
+          ].join('\n')
+          : [
+            'Student Name,Year / Grade,Student ID,Parent / Guardian,Pickup Person,Relationship',
+            '"Maya Lin","Grade 2 — Room B","OAK-204","Daniel Lin","Mei-Ling Lin","Grandparent"',
+            '"Leo Alvarez","Grade 1 — Room A","OAK-118","Sofia Alvarez","Carlos Alvarez","Father"'
+          ].join('\n');
 
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'welcomepass-template.csv';
+        link.download = isIdMode ? 'school-id-cards-template.csv' : 'welcomepass-template.csv';
         document.body.appendChild(link);
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
-        showToast('CSV template downloaded');
+        showToast(isIdMode ? 'ID card CSV template downloaded' : 'CSV template downloaded');
       });
 
       // CSV Dropzone
@@ -1893,8 +2229,9 @@
         const files = Array.from(e.target.files || []);
         if (files.length === 0) return;
 
-        if (state.passes.length === 0) {
-          showToast('Add or import students first, then upload photos.', 'error');
+        const cards = getActiveCards();
+        if (cards.length === 0) {
+          showToast(`Add or import ${state.mode === 'id' ? 'cardholders' : 'students'} first, then upload photos.`, 'error');
           bulkPhotosInput.value = '';
           return;
         }
@@ -1902,7 +2239,7 @@
         let matched = 0;
         for (const file of files) {
           const baseName = file.name.replace(/\.[^/.]+$/, '').trim().toLowerCase();
-          const targetPass = state.passes.find((p) => {
+          const targetPass = cards.find((p) => {
             const idMatch = p.studentId && p.studentId.trim().toLowerCase() === baseName;
             const nameMatch = p.studentName && p.studentName.trim().toLowerCase() === baseName;
             return idMatch || nameMatch;
@@ -1921,9 +2258,9 @@
         if (matched > 0) {
           saveState();
           renderPasses();
-          showToast(`Matched ${matched} student photo${matched === 1 ? '' : 's'}`);
+          showToast(`Matched ${matched} ${state.mode === 'id' ? 'cardholder' : 'student'} photo${matched === 1 ? '' : 's'}`);
         } else {
-          showToast('No filenames matched a Student ID or Student Name.', 'error');
+          showToast(`No filenames matched an ID number or ${state.mode === 'id' ? 'cardholder' : 'student'} name.`, 'error');
         }
       });
 
@@ -1933,7 +2270,7 @@
 
       // Clear All Modal
       clearAllBtn.addEventListener('click', () => {
-        if (state.passes.length === 0) return;
+        if (getActiveCards().length === 0) return;
         confirmModal.classList.remove('hidden');
       });
       cancelClearBtn.addEventListener('click', () => confirmModal.classList.add('hidden'));
@@ -1941,18 +2278,20 @@
         if (e.target === confirmModal) confirmModal.classList.add('hidden');
       });
       confirmClearBtn.addEventListener('click', () => {
-        state.passes = [];
+        setActiveCards([]);
         csvStatus.classList.add('hidden');
         confirmModal.classList.add('hidden');
         resetForm();
         saveState();
         renderPasses();
-        showToast('All passes cleared');
+        showToast(state.mode === 'id' ? 'All ID cards cleared' : 'All passes cleared');
       });
 
       // Initialize App
       loadState();
       schoolNameInput.value = state.schoolName;
+      idPersonTypeInput.value = state.idPersonType;
+      updateMakerModeUI();
       updateSchoolLogoUI();
       updateCardBackgroundUI();
       applyDesign(state.design);
