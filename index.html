@@ -83,6 +83,13 @@
       --accent-border: #CBD5E1;
       --accent-text: #1E293B;
     }
+    [data-pass-theme="covenant"] {
+      --accent: #12347A;
+      --accent-dark: #0A2357;
+      --accent-soft: #EDF2FA;
+      --accent-border: #C5D3EA;
+      --accent-text: #0A2357;
+    }
 
     body {
       background-color: var(--paper);
@@ -348,7 +355,7 @@
       <!-- Divider -->
       <div class="hidden lg:block w-px h-14 bg-stonewarm"></div>
 
-      <!-- 5 Card Themes -->
+      <!-- 6 Card Themes -->
       <div class="shrink-0">
         <p class="text-[11px] font-bold uppercase tracking-wider text-ink/50 mb-2.5">Card Theme</p>
         <div class="flex flex-wrap items-center gap-2.5" role="group" aria-label="Card theme">
@@ -357,6 +364,7 @@
           <button type="button" data-theme-swatch="terracotta" title="Terracotta Warmth" aria-label="Terracotta Warmth" aria-pressed="false" class="swatch-btn w-8 h-8 rounded-full bg-[#B85A3F] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
           <button type="button" data-theme-swatch="plum" title="Plum Academy" aria-label="Plum Academy" aria-pressed="false" class="swatch-btn w-8 h-8 rounded-full bg-[#5B3256] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
           <button type="button" data-theme-swatch="slate" title="Slate Charcoal" aria-label="Slate Charcoal" aria-pressed="false" class="swatch-btn w-8 h-8 rounded-full bg-[#334155] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
+          <button type="button" data-theme-swatch="covenant" title="Covenant International School" aria-label="Covenant International School" aria-pressed="false" class="swatch-btn w-8 h-8 rounded-full bg-[#12347A] ring-2 ring-offset-2 ring-transparent transition-transform hover:scale-110"></button>
         </div>
         <p class="mt-2 text-[10px] text-ink/50">CR80: 3.375 × 2.125 in (85.6 × 54 mm)</p>
         <p class="text-[10px] text-ink/50">Print at 100% / Actual size; lanyard prints portrait.</p>
@@ -994,6 +1002,7 @@
       // Build Card HTML for all 4 Distinct Templates
       function buildCardMarkup(pass, isPreview = false) {
         const schoolDisplay = state.schoolName.trim() || 'Oakridge Elementary';
+        const effectiveSchoolLogo = state.schoolLogo || (state.theme === 'covenant' ? 'assets/cis_policy_logo.png' : '');
         const studentName = pass.studentName.trim() || 'Student Name';
         const grade = pass.grade.trim();
         const studentId = pass.studentId.trim();
@@ -1004,12 +1013,12 @@
         const avatarTone = getAvatarTone(studentName);
         const initials = escapeHtml(getInitials(studentName));
 
-        const logoSmall = state.schoolLogo
-          ? `<img src="${state.schoolLogo}" alt="School logo" class="w-8 h-8 rounded-lg bg-white object-contain p-0.5 shrink-0" />`
+        const logoSmall = effectiveSchoolLogo
+          ? `<img src="${effectiveSchoolLogo}" alt="School logo" class="w-8 h-8 rounded-lg bg-white object-contain p-0.5 shrink-0" />`
           : `<div class="w-8 h-8 rounded-lg bg-white/15 text-white font-editorial font-bold text-sm flex items-center justify-center shrink-0">W</div>`;
 
-        const logoMinimal = state.schoolLogo
-          ? `<img src="${state.schoolLogo}" alt="School logo" class="w-7 h-7 rounded-md object-contain shrink-0" />`
+        const logoMinimal = effectiveSchoolLogo
+          ? `<img src="${effectiveSchoolLogo}" alt="School logo" class="w-7 h-7 rounded-md object-contain shrink-0" />`
           : `<div class="w-7 h-7 rounded-md theme-bg font-editorial font-bold text-xs flex items-center justify-center shrink-0">W</div>`;
 
         // Action Bar for generated cards (hidden on Live Preview and during print)
@@ -1044,7 +1053,7 @@
             <article class="pass-card w-full bg-[#FCFBF8] border border-stonewarm rounded-2xl overflow-hidden flex flex-col h-full">
               <div class="theme-soft-bg border-b theme-border px-4 py-3 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  ${state.schoolLogo ? `<img src="${state.schoolLogo}" alt="Logo" class="w-7 h-7 rounded-lg bg-white object-contain p-0.5 border border-stonewarm shrink-0" />` : `<div class="w-7 h-7 rounded-lg theme-bg font-editorial font-bold text-xs flex items-center justify-center shrink-0">W</div>`}
+                  ${effectiveSchoolLogo ? `<img src="${effectiveSchoolLogo}" alt="Logo" class="w-7 h-7 rounded-lg bg-white object-contain p-0.5 border border-stonewarm shrink-0" />` : `<div class="w-7 h-7 rounded-lg theme-bg font-editorial font-bold text-xs flex items-center justify-center shrink-0">W</div>`}
                   <div class="min-w-0">
                     <p class="text-[10px] font-bold uppercase tracking-[0.15em] theme-text leading-none">Official Pickup Pass</p>
                     <p class="font-editorial font-semibold text-sm text-ink truncate mt-0.5">${escapeHtml(schoolDisplay)}</p>
@@ -1146,7 +1155,7 @@
                 <!-- Lanyard Punch Slot Graphic -->
                 <div class="w-12 h-2.5 rounded-full bg-paper/90 mx-auto mb-3 shadow-inner"></div>
                 <div class="inline-flex items-center justify-center gap-1.5 max-w-full">
-                  ${state.schoolLogo ? `<img src="${state.schoolLogo}" alt="Logo" class="w-5 h-5 rounded bg-white object-contain p-0.5 shrink-0" />` : ''}
+                  ${effectiveSchoolLogo ? `<img src="${effectiveSchoolLogo}" alt="Logo" class="w-5 h-5 rounded bg-white object-contain p-0.5 shrink-0" />` : ''}
                   <p class="font-sans font-bold text-xs text-white uppercase tracking-wider truncate">${escapeHtml(schoolDisplay)}</p>
                 </div>
               </div>
@@ -1287,16 +1296,21 @@
       function applyTheme(themeName) {
         state.theme = themeName;
         document.body.setAttribute('data-pass-theme', themeName);
+        if (themeName === 'covenant' && (!state.schoolName.trim() || state.schoolName === 'Oakridge Elementary')) {
+          state.schoolName = 'Covenant International School';
+          schoolNameInput.value = state.schoolName;
+        }
         const ringMap = {
           forest: 'ring-[#1F4E3D]',
           navy: 'ring-[#1E3A5F]',
           terracotta: 'ring-[#B85A3F]',
           plum: 'ring-[#5B3256]',
-          slate: 'ring-[#334155]'
+          slate: 'ring-[#334155]',
+          covenant: 'ring-[#12347A]'
         };
         themeSwatches.forEach((btn) => {
           const t = btn.getAttribute('data-theme-swatch');
-          btn.classList.remove('ring-[#1F4E3D]', 'ring-[#1E3A5F]', 'ring-[#B85A3F]', 'ring-[#5B3256]', 'ring-[#334155]', 'ring-transparent');
+          btn.classList.remove('ring-[#1F4E3D]', 'ring-[#1E3A5F]', 'ring-[#B85A3F]', 'ring-[#5B3256]', 'ring-[#334155]', 'ring-[#12347A]', 'ring-transparent');
           btn.classList.add(t === themeName ? ringMap[t] : 'ring-transparent');
           btn.setAttribute('aria-pressed', String(t === themeName));
         });
