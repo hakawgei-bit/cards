@@ -991,6 +991,9 @@
             state.schoolName = typeof parsed.schoolName === 'string' ? parsed.schoolName : 'Oakridge Elementary';
             state.schoolLogo = parsed.schoolLogo || '';
             state.theme = parsed.theme || 'forest';
+            if (state.theme === 'covenant' && state.schoolName === 'Covenant International School') {
+              state.schoolName = 'Oakridge Elementary';
+            }
             state.design = parsed.design || 'editorial';
             state.passes = Array.isArray(parsed.passes) ? parsed.passes : [];
           }
@@ -1295,10 +1298,6 @@
       function applyTheme(themeName) {
         state.theme = themeName;
         document.body.setAttribute('data-pass-theme', themeName);
-        if (themeName === 'covenant' && (!state.schoolName.trim() || state.schoolName === 'Oakridge Elementary')) {
-          state.schoolName = 'Covenant International School';
-          schoolNameInput.value = state.schoolName;
-        }
         const ringMap = {
           forest: 'ring-[#1F4E3D]',
           navy: 'ring-[#1E3A5F]',
