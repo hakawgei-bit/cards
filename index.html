@@ -47,7 +47,7 @@
       --accent-text: #163A2D;
     }
 
-    /* 5 School Color Palettes */
+    /* 6 School Color Palettes */
     [data-pass-theme="forest"] {
       --accent: #1F4E3D;
       --accent-dark: #163A2D;
@@ -103,7 +103,7 @@
     }
 
     /* =========================================
-       CARD DESIGN TEMPLATES (4 Distinct Styles)
+       CARD DESIGN TEMPLATES (5 Distinct Styles)
        ========================================= */
     .pass-card {
       transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -212,6 +212,7 @@
         transform: scale(0.85) !important;
         transform-origin: top left !important;
         box-shadow: none !important;
+        transition: none !important;
       }
 
       .pass-card > div:not([class~="h-2"]) {
@@ -318,13 +319,13 @@
     </div>
   </section>
 
-  <!-- Design Studio Bar: 4 Templates + 5 Color Palettes -->
+  <!-- Design Studio Bar: 5 Templates + 6 Color Palettes -->
   <section class="no-print max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-7">
     <div class="bg-white rounded-3xl border border-stonewarm shadow-xs p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-      <!-- 4 Card Design Templates -->
+      <!-- 5 Card Design Templates -->
       <div class="flex-1">
         <p class="text-[11px] font-bold uppercase tracking-wider text-ink/50 mb-2.5">Card Design Template</p>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="design-selector" role="radiogroup" aria-label="Card design template">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5" id="design-selector" role="radiogroup" aria-label="Card design template">
           <button type="button" data-design="editorial" class="design-btn text-left p-3 rounded-2xl border-2 border-forest bg-emerald-950/[0.03] transition">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-ink">Warm Editorial</span>
@@ -339,6 +340,14 @@
               <span class="design-dot w-2.5 h-2.5 rounded-full bg-stonewarm"></span>
             </div>
             <p class="text-[11px] text-ink/55 mt-0.5">Bold banner &amp; pills</p>
+          </button>
+
+          <button type="button" data-design="photo" class="design-btn text-left p-3 rounded-2xl border-2 border-stonewarm/80 hover:border-ink/30 bg-white transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-ink">Photo Focus</span>
+              <span class="design-dot w-2.5 h-2.5 rounded-full bg-stonewarm"></span>
+            </div>
+            <p class="text-[11px] text-ink/55 mt-0.5">Portrait-led layout</p>
           </button>
 
           <button type="button" data-design="lanyard" class="design-btn text-left p-3 rounded-2xl border-2 border-stonewarm/80 hover:border-ink/30 bg-white transition">
@@ -1038,7 +1047,7 @@
         }
       }
 
-      // Build Card HTML for all 4 Distinct Templates
+      // Build Card HTML for all 5 Distinct Templates
       function buildCardMarkup(pass, isPreview = false) {
         const schoolDisplay = state.schoolName.trim() || 'Oakridge Elementary';
         const studentName = pass.studentName.trim() || 'Student Name';
@@ -1184,11 +1193,50 @@
           `;
         }
 
-        // TEMPLATE 3: LANYARD / VERTICAL ID
+        // TEMPLATE 3: PHOTO FOCUS
+        if (state.design === 'photo') {
+          const photoHtml = pass.photo
+            ? `<img src="${pass.photo}" alt="${escapeHtml(studentName)}" class="w-16 h-16 rounded-xl object-cover border border-stonewarm shrink-0" />`
+            : `<div class="w-16 h-16 rounded-xl border ${avatarTone} font-editorial font-semibold text-xl flex items-center justify-center shrink-0">${initials}</div>`;
+
+          return `
+            <article class="pass-card ${cardBackgroundClass} w-full bg-white border border-stonewarm rounded-2xl overflow-hidden flex flex-col h-full" ${cardBackgroundStyle}>
+              <div class="theme-bg px-3 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${logoSmall}
+                  <div class="min-w-0">
+                    <p class="text-[9px] font-bold uppercase tracking-wider text-white/75 leading-none">Official Pickup Pass</p>
+                    <p class="font-sans font-bold text-xs text-white truncate mt-1">${escapeHtml(schoolDisplay)}</p>
+                  </div>
+                </div>
+                ${studentId ? `<span class="shrink-0 px-2 py-0.5 rounded-full bg-white/15 text-white text-[9px] font-bold tracking-wide">${escapeHtml(studentId)}</span>` : ''}
+              </div>
+
+              <div class="p-3 flex-1 flex flex-col gap-2">
+                <div class="flex items-center gap-3">
+                  ${photoHtml}
+                  <div class="min-w-0 flex-1">
+                    <h3 class="font-sans text-lg font-bold text-ink leading-tight break-words">${escapeHtml(studentName)}</h3>
+                    <p class="text-[11px] font-medium text-ink/65 mt-1">${escapeHtml(grade || 'Student')}</p>
+                  </div>
+                </div>
+
+                <div class="theme-soft-bg border theme-border rounded-xl px-3 py-2">
+                  <p class="text-[9px] font-bold uppercase tracking-wider theme-text">Authorized Pickup</p>
+                  <p class="text-sm font-bold text-ink mt-0.5">${escapeHtml(pickupPerson)}</p>
+                  <p class="text-[10px] text-ink/65 mt-1">${escapeHtml(relationship)} · Parent/Guardian: ${escapeHtml(parentName)}</p>
+                </div>
+              </div>
+              ${actionsBar}
+            </article>
+          `;
+        }
+
+        // TEMPLATE 4: LANYARD / VERTICAL ID
         if (state.design === 'lanyard') {
           const photoHtml = pass.photo
-            ? `<img src="${pass.photo}" alt="${escapeHtml(studentName)}" class="w-20 h-20 rounded-full object-cover border-4 border-white shadow-md mx-auto" />`
-            : `<div class="w-20 h-20 rounded-full border-4 border-white shadow-md ${avatarTone} font-editorial font-bold text-2xl flex items-center justify-center mx-auto">${initials}</div>`;
+            ? `<img src="${pass.photo}" alt="${escapeHtml(studentName)}" class="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md mx-auto" />`
+            : `<div class="w-16 h-16 rounded-full border-4 border-white shadow-md ${avatarTone} font-editorial font-bold text-xl flex items-center justify-center mx-auto">${initials}</div>`;
 
           return `
             <article class="pass-card ${cardBackgroundClass} w-full max-w-[320px] mx-auto bg-white border border-stonewarm rounded-3xl overflow-hidden flex flex-col h-full" ${cardBackgroundStyle}>
@@ -1202,16 +1250,15 @@
                 </div>
               </div>
 
-              <!-- Overlapping Centered Avatar -->
-              <div class="-mt-10 px-4 text-center flex-1 flex flex-col">
+              <div class="px-4 pt-3 text-center flex-1 flex flex-col">
                 ${photoHtml}
-                <h3 class="font-editorial text-xl font-bold text-ink mt-2.5 leading-tight">${escapeHtml(studentName)}</h3>
+                <h3 class="font-editorial text-xl font-bold text-ink mt-2 leading-tight">${escapeHtml(studentName)}</h3>
                 <p class="text-xs font-semibold text-ink/60 mt-1">
                   ${escapeHtml(grade || 'Student')} ${studentId ? `• ${escapeHtml(studentId)}` : ''}
                 </p>
 
                 <!-- Bold Pickup Authorization Footer Block -->
-                <div class="mt-4 mb-4 theme-soft-bg border theme-border rounded-2xl p-3 text-left space-y-1.5">
+                <div class="mt-3 mb-3 theme-soft-bg border theme-border rounded-2xl p-2.5 text-left space-y-1">
                   <p class="text-[10px] font-bold uppercase tracking-wider theme-text text-center">Authorized Pickup</p>
                   <p class="text-sm font-bold text-ink text-center">${escapeHtml(pickupPerson)}</p>
                   <div class="flex items-center justify-between text-[11px] text-ink/70 pt-1.5 border-t border-ink/10">
@@ -1225,7 +1272,7 @@
           `;
         }
 
-        // TEMPLATE 4: MINIMALIST PRINT (Ink-Saving)
+        // TEMPLATE 5: MINIMALIST PRINT (Ink-Saving)
         const photoHtml = pass.photo
           ? `<img src="${pass.photo}" alt="${escapeHtml(studentName)}" class="w-14 h-14 rounded-xl object-cover border border-ink/20 shrink-0" />`
           : `<div class="w-14 h-14 rounded-xl border border-ink/20 bg-white text-ink font-sans font-bold text-lg flex items-center justify-center shrink-0">${initials}</div>`;
